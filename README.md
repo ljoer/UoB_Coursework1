@@ -1,0 +1,42 @@
+# NewBank
+
+A Java client-server bank with a command-line interface.
+
+**Requires:** JDK 17 ([Temurin](https://adoptium.net/temurin/releases/?version=17)). No other dependencies.
+
+## Run
+
+From the repo root:
+
+```bash
+# Compile to out/
+javac --release 17 -d out newbank/server/*.java newbank/client/*.java
+
+# Terminal 1: start the server (port 14002)
+java -cp out newbank.server.NewBankServer
+
+# Terminal 2: start the client
+java -cp out newbank.client.ExampleClient
+```
+
+Log in as `Bhagy`, `Christina` or `John` (case-sensitive). Passwords aren't checked yet, so any value works. Then try `SHOWMYACCOUNTS`.
+
+Stop the client, then the server, with `Ctrl+C`. Recompile and restart both after code changes. Data is held in memory, so it resets when the server restarts.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `newbank/server/` | Server code. Add commands in `processRequest` in `NewBank.java`. |
+| `newbank/client/` | Command-line client. |
+| `protocol.txt` | Protocol reference. Update it whenever you add or change a command. |
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `Connection refused` | Start the server first. |
+| `Address already in use` | A server is already running on port 14002. Stop it. |
+| `Could not find or load main class` | Run from the repo root, after compiling. |
+| `FAIL` | Unknown command. Commands are case-sensitive. |
+| Endless `null` after `Log In Failed` | Known bug. Press `Ctrl+C` and restart the client. |
