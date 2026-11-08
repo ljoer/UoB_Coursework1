@@ -40,3 +40,6 @@ Stop the client, then the server, with `Ctrl+C`. Recompile and restart both afte
 | `Could not find or load main class` | Run from the repo root, after compiling. |
 | `FAIL` | Unknown command. Commands are case-sensitive. |
 | Endless `null` after `Log In Failed` | Known bug. Press `Ctrl+C` and restart the client. |
+
+## Acknowledgments
+GenAI has been used to assist in the review of provided code and coding.
