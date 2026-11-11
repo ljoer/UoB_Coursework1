@@ -1,7 +1,7 @@
 package newbank.server;
 
 public class Account {
-	
+
 	private String accountName;
 	private double openingBalance;
 
@@ -11,7 +11,8 @@ public class Account {
 	}
 	
 	public String toString() {
-		return (accountName + ": " + openingBalance);
+	    String rounded = String.format("%.2f", openingBalance);
+		return (accountName + ": " + rounded + "\n");
 	}
 
 }
