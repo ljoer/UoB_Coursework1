@@ -14,8 +14,8 @@ public class NewBankParsingTest {
 
     @BeforeEach
     void setUp() {
-        bank = new NewBank();
-        testCustomer = new CustomerID("testUser");
+        bank = NewBank.getBank();
+        testCustomer = new CustomerID("Bhagy");
     }
 
     @Test

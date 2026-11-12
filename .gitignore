@@ -2,3 +2,6 @@ out/
 *.class
 .classpath
 .project
+
+junit.jar
+out/
