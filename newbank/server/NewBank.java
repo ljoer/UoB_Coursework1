@@ -25,14 +25,31 @@ public class NewBank {
         	john.addAccount(new Account("Checking", 250.0));
         	customers.put("John", john);
 
-            //Customer with no account
-            Customer james = new Customer();
-            customers.put("James", james);
+            //Test Customer
+            Customer testCustomer= new Customer();
+            testCustomer.addAccount(new Account("Account1", 1.00));
+            testCustomer.addAccount(new Account("Account2", 2.00));
+            testCustomer.addAccount(new Account("Account3", 3.00));
+            customers.put("testCustomer", testCustomer);
 
-            //Customer using unusual currency
-            Customer jenny = new Customer();
-            jenny.addAccount(new Account("Savings",  15.546));
-            customers.put("Jenny", jenny);
+            //Test Customer No Account
+            Customer customerWithNoAccount = new Customer();
+            customers.put("customerWithNoAccount", customerWithNoAccount);
+
+            //Test Customer Rounding Errors
+            Customer customerWithUnexpectedDecimal = new Customer();
+            customerWithUnexpectedDecimal.addAccount(new Account("Account1", 20));
+            customerWithUnexpectedDecimal.addAccount(new Account("Account2", 20.1));
+            customerWithUnexpectedDecimal.addAccount(new Account("Account3", 20.184));
+            customerWithUnexpectedDecimal.addAccount(new Account("Account4", 20.1485));
+            customers.put("customerWithUnexpectedDecimal",customerWithUnexpectedDecimal);
+
+            //Test Multiple Accounts
+            Customer customerWithMultipleAccounts = new Customer();
+            customerWithMultipleAccounts.addAccount(new Account("Account1",  100.00));
+            customerWithMultipleAccounts.addAccount(new Account("Account2",  200.00));
+            customerWithMultipleAccounts.addAccount(new Account("Account3",  300.00));
+            customers.put("customerWithMultipleAccounts", customerWithMultipleAccounts);
     }
 
 
@@ -52,6 +69,7 @@ public class NewBank {
         if (customers.containsKey(customer.getKey())) {
             switch (request) {
                 case "SHOWMYACCOUNTS":
+
                     if (getTotalAccounts(customer) == 0) {
                         return "No Account Exists";
                     } else {
