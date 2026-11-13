@@ -21,4 +21,14 @@ public class Customer {
 	public void addAccount(Account account) {
 		accounts.add(account);		
 	}
+
+	// Case-sensitive: "Savings" and "savings" are different accounts.
+	public boolean hasAccount(String accountName) {
+		for(Account a : accounts) {
+			if(a.getAccountName().equals(accountName)) {
+				return true;
+			}
+		}
+		return false;
+	}
 }
