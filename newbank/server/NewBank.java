@@ -52,4 +52,10 @@ public class NewBank {
 		return (customers.get(customer.getKey())).accountsToString();
 	}
 
+	public synchronized void addNewAccount(CustomerID customer, Account account) {
+		if(customers.containsKey(customer.getKey())) {
+			customers.get(customer.getKey()).addAccount(account);
+		}
+	}
+
 }
