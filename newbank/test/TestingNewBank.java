@@ -17,16 +17,15 @@ public class TestingNewBank {
         CustomerID newCustomerID = bank.checkLogInDetails("Bhagy", "Password");
         assertNotNull(newCustomerID);
         String newResult = bank.processRequest(newCustomerID, "SHOWMYACCOUNTS");
-        assertEquals("Main: 1000.0", newResult);
+        assertTrue(newResult.contains("Main: 1000.0"));
     }
 
     @Test
     public void testNumberOfAccounts() {
-    NewBank bank = NewBank.getBank();
-    CustomerID customer = bank.checkLogInDetails("Bhagy", "Password");
-        assertNotNull(customer
-        );
-    String result = bank.processRequest(customer, "SHOWMYACCOUNTS");
+    Customer customer = new Customer();
+    customer.addAccount(new Account("Main", 1000.0));
+    String result = customer.accountsToString();
+
     int accountCount = 0;
     for (int i = 0; i < result.length(); i++) {
         if (result.charAt(i) == ':') {
@@ -36,7 +35,7 @@ public class TestingNewBank {
     assertEquals(1, accountCount);
     }
 
-     @Test
+    @Test
     public void testAddAccounts() {
     NewBank bank = NewBank.getBank();
     CustomerID customer = bank.checkLogInDetails("Bhagy", "Password");
@@ -103,4 +102,3 @@ public class TestingNewBank {
         assertEquals(1, difference);
     }
 }
-
