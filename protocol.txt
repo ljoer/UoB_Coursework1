@@ -7,8 +7,15 @@ Returns a list of all the customers accounts along with their current balance
 e.g. Main: 1000.0 
 
 NEWACCOUNT <Name>
+Creates a new account with a balance of 0.00 for the logged-in customer.
+<Name> must be 1-30 ASCII letters, numbers or underscores, with no spaces. Names are case-sensitive.
+A customer can't have two accounts with the same name, but different customers can use the same name.
 e.g. NEWACCOUNT Savings
-Returns SUCCESS or FAIL
+Returns SUCCESS: Account Savings created.
+Or FAIL with the reason, e.g.
+FAIL: Account Savings already exists.
+FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.
+FAIL: Incorrect syntax. Expected: NEWACCOUNT <Name>
 
 MOVE <Amount> <From> <To>
 e.g. MOVE 100 Main Savings 
