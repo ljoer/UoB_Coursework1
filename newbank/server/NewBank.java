@@ -94,13 +94,18 @@ return "FAIL: Customer not found.";
 String[] tokens = trimmed.split("\\s+");
 String command = tokens[0];
 
-// 4. Command Routing & Exact Argument Count Validation
+// 4. Command Routing & Exact Argumjent Count Validation
 switch (command) {
 case "SHOWMYACCOUNTS":
+
 if (tokens.length != 1) {
 return "FAIL: SHOWMYACCOUNTS does not accept arguments.";
 }
+else if (customers.get(customer.getKey()).totalAccounts() == 0){
+return "No Account Exists";
+}
 return showMyAccounts(customer);
+
 
 case "NEWACCOUNT":
 if (tokens.length != 2) {
