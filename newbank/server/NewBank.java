@@ -9,14 +9,6 @@ public class NewBank {
 private static final NewBank bank = new NewBank();
 private HashMap<String,Customer> customers;
 
-<<<<<<< HEAD
-	public synchronized void addNewAccount(CustomerID customer, Account account) {
-		if(customers.containsKey(customer.getKey())) {
-			customers.get(customer.getKey()).addAccount(account);
-		}
-	}
-
-=======
 // R06 & R07 Constraints
 private static final int MAX_COMMAND_BYTES = 1024;
 private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{1,30}$");
@@ -113,5 +105,4 @@ return "SUCCESS: Account " + accountName + " created.";
 }
 return "FAIL: Customer not found.";
 }
->>>>>>> origin/main
 }
