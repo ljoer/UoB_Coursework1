@@ -21,9 +21,9 @@ class AccountBalanceTest {
         assertTrue(result.contains("Account2: 2.00"));
         assertTrue(result.contains("Account3: 3.00"));
 
-        // Another customer's account is NOT present:
-        assertFalse(result.contains("999.99"));
-        assertFalse(result.contains("Account999"));
+        //Christina's account is NOT present:
+        assertFalse(result.contains("savings"));
+        assertFalse(result.contains("1500.00"));
     }
 
 

@@ -17,4 +17,8 @@ public class Account {
 		return (accountName + ": " + rounded + "\n");
 	}
 
+	public String getAccountName() {
+		return accountName;
+	}
+
 }
