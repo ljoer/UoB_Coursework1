@@ -22,6 +22,25 @@ public class TestingNewBank {
     NewBank bank = NewBank.getBank();
     CustomerID customer = new CustomerID("Bhagy");
 
+    String result = bank.processRequest(customer, "SHOWMYACCOUNTS");
+
+    int accountCount = 0;
+
+    for (int i = 0; i < result.length(); i++) {
+        if (result.charAt(i) == ':') {
+            accountCount++;
+        }
+    }
+
+    assertEquals(1, accountCount);
+    }
+
+     @Test
+    public void testAddAccounts() {
+
+    NewBank bank = NewBank.getBank();
+    CustomerID customer = new CustomerID("Bhagy");
+
     String resultBeforeAdding = bank.processRequest(customer, "SHOWMYACCOUNTS");
 
     int accountCount = 0;
@@ -32,9 +51,7 @@ public class TestingNewBank {
         }
     }
 
-    bank.addNewAccount(customer, new Account("Savings", 0.0));
-
-    String resultAfterAdding = bank.processRequest(customer, "SHOWMYACCOUNTS");
+    String resultAfterAdding = bank.processRequest(customer, "ADDACCOUNT");
 
     int accountCount2 = 0;
 
@@ -59,9 +76,48 @@ public class TestingNewBank {
 
     @Test 
     public void testAccountToString() {
-        NewBank bank = NewBank.getBank();
-        bank.addTestData();
-        String result = account.acountToString();
+
+        Customer customer = new Customer();
+
+        customer.addAccount(new Account("Main", 1000.0));
+        customer.accountsToString();
+
+        assertEquals("Main: 1000.0", customer.accountsToString());
+
+
+    }
+
+    @Test 
+    public void testAddAccountInCustomer() {
+
+        Customer customer = new Customer();
+
+        customer.addAccount(new Account("Main", 1000.0));
+        
+        String result = customer.accountsToString();
+        int accountCount = 0;
+
+        for (int i = 0; i < result.length(); i++) {
+            if (result.charAt(i) == ':') {
+            accountCount++;
+            }
+        }
+
+        customer.addAccount(new Account("Savings", 0.0));
+
+        String newResult = customer.accountsToString();
+        int accountCount2 = 0;
+
+        for (int j = 0; j < newResult.length(); j++) {
+            if (newResult.charAt(j) == ':') {
+            accountCount2++;
+            }
+        }
+
+        int difference = accountCount2 - accountCount;
+
+        assertEquals(1, difference);
+
     }
 }
 
