@@ -132,6 +132,9 @@ return (customers.get(customer.getKey())).accountsToString();
 private String createAccount(CustomerID customer, String accountName) {
 Customer c = customers.get(customer.getKey());
 if (c != null) {
+if (c.hasAccount(accountName)) {
+return "FAIL: Account " + accountName + " already exists.";
+}
 c.addAccount(new Account(accountName, 0.0));
 return "SUCCESS: Account " + accountName + " created.";
 }
