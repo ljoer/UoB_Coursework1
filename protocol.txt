@@ -5,9 +5,9 @@ A customer enters the command below and sees the messages returned
 SHOWMYACCOUNTS
 Returns a list of all the customers accounts along with their current balance in 2 decimal place format
 
-If a customer has no account returns "no account exists"
+If a customer has no account returns "No Account Exists"
 
-e.g. Main: 1000.0
+e.g. Main: 1000.00
 
 NEWACCOUNT <Name>
 Creates a new account with a balance of 0.00 for the logged-in customer.
