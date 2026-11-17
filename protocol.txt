@@ -1,10 +1,13 @@
-This document details the protocol for interacting with the NewBank server.  
+This document details the protocol for interacting with the NewBank server.
 
-A customer enters the command below and sees the messages returned 
+A customer enters the command below and sees the messages returned
 
 SHOWMYACCOUNTS
-Returns a list of all the customers accounts along with their current balance 
-e.g. Main: 1000.0 
+Returns a list of all the customers accounts along with their current balance in 2 decimal place format
+
+If a customer has no account returns "No Account Exists"
+
+e.g. Main: 1000.00
 
 NEWACCOUNT <Name>
 Creates a new account with a balance of 0.00 for the logged-in customer.
@@ -18,7 +21,7 @@ FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or undersc
 FAIL: Incorrect syntax. Expected: NEWACCOUNT <Name>
 
 MOVE <Amount> <From> <To>
-e.g. MOVE 100 Main Savings 
+e.g. MOVE 100 Main Savings
 Returns SUCCESS or FAIL
 
 PAY <Person/Company> <Ammount>

@@ -11,13 +11,13 @@ public class TestingNewBank {
         Customer customer = new Customer();
         customer.addAccount(new Account("Main", 1000.0));
         String result = customer.accountsToString();
-        assertEquals("Main: 1000.0", result);
+        assertEquals("Main: 1000.00\n", result);
 
         NewBank bank = NewBank.getBank();
         CustomerID newCustomerID = bank.checkLogInDetails("Bhagy", "Password");
         assertNotNull(newCustomerID);
         String newResult = bank.processRequest(newCustomerID, "SHOWMYACCOUNTS");
-        assertTrue(newResult.contains("Main: 1000.0"));
+        assertTrue(newResult.contains("Main: 1000.00\n"));
     }
 
     @Test
@@ -66,18 +66,18 @@ public class TestingNewBank {
     Account account = new Account("Main", 1000.0);
     account.toString();
 
-    assertEquals("Main: 1000.0", account.toString());
+    assertEquals("Main: 1000.00\n", account.toString());
     }
 
-    @Test 
+    @Test
     public void testAccountToString() {
         Customer customer = new Customer();
         customer.addAccount(new Account("Main", 1000.0));
         customer.accountsToString();
-        assertEquals("Main: 1000.0", customer.accountsToString());
+        assertEquals("Main: 1000.00\n", customer.accountsToString());
     }
 
-    @Test 
+    @Test
     public void testAddAccountInCustomer() {
         Customer customer = new Customer();
         customer.addAccount(new Account("Main", 1000.0));
