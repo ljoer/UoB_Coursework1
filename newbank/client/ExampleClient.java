@@ -20,16 +20,15 @@ public class ExampleClient extends Thread{
 		bankServerOut = new PrintWriter(server.getOutputStream(), true); 
 		
 		bankServerResponceThread = new Thread() {
-			private BufferedReader bankServerIn = new BufferedReader(new InputStreamReader(server.getInputStream())); 
 			public void run() {
-				try {
-					while(true) {
-						String responce = bankServerIn.readLine();
-						System.out.println(responce);
+				try (BufferedReader bankServerIn = new BufferedReader(new InputStreamReader(server.getInputStream()))) {
+					String response;
+					while ((response = bankServerIn.readLine()) != null) {
+						System.out.println(response);
 					}
+					System.out.println("Server disconnected.");
 				} catch (IOException e) {
-					e.printStackTrace();
-					return;
+					System.out.println("Connection to server lost: " + e.getMessage());
 				}
 			}
 		};
