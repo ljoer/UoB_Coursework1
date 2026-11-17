@@ -32,6 +32,12 @@ public class NewBank {
         customers.put("John", john);
     }
 
+    // RO2
+    // Add a new customer to the customers database
+    public void addNewCustomer(String customerID, Customer customer){
+        customers.put(customerID, customer);
+    }
+
     public static NewBank getBank() {
         return bank;
     }
@@ -73,6 +79,10 @@ public class NewBank {
                 if (tokens.length != 1) {
                     return "FAIL: SHOWMYACCOUNTS does not accept arguments.";
                 }
+                else if (customers.get(customer.getKey()).totalAccounts() == 0){
+                    return "No Account Exists";
+                }
+
                 return showMyAccounts(customer);
 
             case "NEWACCOUNT":

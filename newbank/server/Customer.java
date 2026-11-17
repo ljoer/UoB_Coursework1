@@ -19,7 +19,6 @@ public class Customer {
 	}
 
 	public int totalAccounts(){
-	    System.out.println("Total Accounts " + accounts.size());
 	    return accounts.size();
 	}
 
