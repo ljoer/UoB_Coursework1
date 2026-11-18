@@ -60,11 +60,22 @@ Stop the client, then the server, with `Ctrl+C`. Recompile and restart both afte
 | `FAIL`                               | Unknown command. Commands are case-sensitive.       |
 | Endless `null` after `Log In Failed` | Known bug. Press `Ctrl+C` and restart the client.   |
 
+
+
+
+
 ## Acknowledgments
 
 GenAI has been used to assist in the review of provided code and coding.
 
+## Installing JUnit5
+
+Download: [https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar]
+
+Rename it junit.jar and put it in the project root
+
 ## Running Unit Tests (JUnit 5)
+
 Compile and run from the project root (NewBank/):
 - Compile: javac --release 17 -cp junit.jar -d out newbank/server/*.java newbank/client/*.java newbank/test/*.java
 - Run: java -jar junit.jar execute --class-path out --scan-class-path --fail-if-no-tests

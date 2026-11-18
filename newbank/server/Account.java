@@ -1,7 +1,9 @@
 package newbank.server;
 
+import java.util.Locale;
+
 public class Account {
-	
+
 	private String accountName;
 	private double openingBalance;
 
@@ -9,9 +11,10 @@ public class Account {
 		this.accountName = accountName;
 		this.openingBalance = openingBalance;
 	}
-	
+
 	public String toString() {
-		return (accountName + ": " + openingBalance);
+	    String rounded = String.format(Locale.ROOT, "%.2f", openingBalance);
+		return (accountName + ": " + rounded + "\n");
 	}
 
 	public String getAccountName() {
