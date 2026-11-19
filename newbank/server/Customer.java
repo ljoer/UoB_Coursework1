@@ -19,20 +19,31 @@ public class Customer {
 	}
 
 	public int totalAccounts(){
-	    return accounts.size();
+		return accounts.size();
 	}
 
 	public void addAccount(Account account) {
 		accounts.add(account);
 	}
 
-	// Case-sensitive: "Savings" and "savings" are different accounts.
-	public boolean hasAccount(String accountName) {
+	/**
+	 * Finds this customer's account using its case-sensitive name.
+	 * @return the account, or null if the name is null or no account matches
+	 */
+	public Account getAccount(String accountName) {
+		if (accountName == null) {
+			return null;
+		}
 		for(Account a : accounts) {
 			if(a.getAccountName().equals(accountName)) {
-				return true;
+				return a;
 			}
 		}
-		return false;
+		return null;
+	}
+
+	// Case-sensitive: "Savings" and "savings" are different accounts.
+	public boolean hasAccount(String accountName) {
+		return getAccount(accountName) != null;
 	}
 }
