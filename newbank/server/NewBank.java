@@ -103,7 +103,7 @@ public class NewBank {
                 }
                 String amount = tokens[1];
                 if (!VALID_AMOUNT_PATTERN.matcher(amount).matches()) {
-                    return "FAIL: Invalid amount. Amount much be in the form '1000'.";
+                    return "FAIL: Invalid amount. Amount must be in the form '1000'.";
                 }
                 String moveFrom = tokens[2];
                 if (!VALID_NAME_PATTERN.matcher(moveFrom).matches()) {
@@ -141,17 +141,17 @@ public class NewBank {
 
     // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise  
     // it tried to restore both accounts back to the original amount and raises an error.
-    private synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveToo){
-        if(verifyMoveAccounts(customer, moveFrom, moveToo) == false){
+    public synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveToo){
+        if(!verifyMoveAccounts(customer, moveFrom, moveToo)){
             return "Cannot find customers accounts.";
         }
-        if(verifyMoveAmount(customer, moveFrom, amount) == false){
+        if(!verifyMoveAmount(customer, moveFrom, amount)){
             return "You cannot move more than is in your account.";
         }
         if(!verifyMoveDifferentAccounts(customer, moveFrom, moveToo)){
             return "You cannot move money into the same account. Please try again and select different accounts.";
         }
-        if(verifyMoveAccountMax(customer, moveToo, amount) == false){
+        if(!verifyMoveAccountMax(customer, moveToo, amount)){
             return "Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
         }
 
@@ -213,6 +213,10 @@ public class NewBank {
             return false;
         }
         BigDecimal inputAmount = AmountValidator.parseAmount(amount);
+        BigDecimal testAmount = AmountValidator.parseAmount("0");
+        if(inputAmount.compareTo(testAmount) == 0){
+            return false;
+        }
         BigDecimal fromBalance = account.getBalance();
         if(fromBalance.compareTo(inputAmount) < 0){
             return false;
