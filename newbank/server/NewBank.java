@@ -13,6 +13,7 @@ public class NewBank {
     // R06 & R07 Constraints
     private static final int MAX_COMMAND_BYTES = 1024;
     private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{1,30}$");
+    private static final Pattern VALID_AMOUNT_PATTERN = Pattern.compile("^\\d+(\\.\\d{1,2})?$");
 
     private NewBank() {
         customers = new HashMap<>();
@@ -101,8 +102,17 @@ public class NewBank {
                     return "FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <Too>";
                 }
                 String amount = tokens[1];
+                if (!VALID_AMOUNT_PATTERN.matcher(amount).matches()) {
+                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                }
                 String moveFrom = tokens[2];
+                if (!VALID_NAME_PATTERN.matcher(moveFrom).matches()) {
+                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                }
                 String moveToo = tokens[3];
+                if (!VALID_NAME_PATTERN.matcher(moveToo).matches()) {
+                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                }
                 return moveBetweenAccounts(customers.get(customer.getKey()), amount, moveFrom, moveToo);
 
             default:
