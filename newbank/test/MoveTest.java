@@ -27,7 +27,7 @@ public class MoveTest {
     public void testMoveParsing(){
         assertEquals("FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <Too>",
                 bank.processRequest(testCustomerID, "MOVE"));
-        assertEquals("FAIL: Invalid amount. Amount much be in the form '1000'.",
+        assertEquals("FAIL: Invalid amount. Amount must be in the form '1000'.",
                 bank.processRequest(testCustomerID, "MOVE abc Main Savings"));
         assertEquals("FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.",
                 bank.processRequest(testCustomerID, "MOVE 200 ¬¬¬¬ Savings"));
@@ -45,9 +45,24 @@ public class MoveTest {
     
     @Test
     public void testVerifyMoveAmount(){
-  
+        String failureMoveNothing = bank.moveBetweenAccounts(testCustomer, "0", "Main", "Savings");
+            assertEquals("You cannot move more than is in your account." ,failureMoveNothing);
+        String failureLessThan0 = bank.moveBetweenAccounts(testCustomer, "-1", "Main", "Savings");
+            assertEquals("FAIL: Invalid amount. Amount much be in the form '1000'." ,failureLessThan0);
         String failureNotEnough = bank.moveBetweenAccounts(testCustomer, "1001", "Main", "Savings");
             assertEquals("You cannot move more than is in your account." ,failureNotEnough);
+    }
+
+    @Test 
+    public void testVerifyMoveDifferentAccounts(){
+        String failureSameAccount = bank.moveBetweenAccounts(testCustomer, "200", "Main", "Main");
+            assertEquals("You cannot move money into the same account. Please try again and select different accounts." ,failureSameAccount);
+    }
+
+    @Test 
+    public void testVerifyMoveAccountMax(){
+        String failureSameAccount = bank.moveBetweenAccounts(testCustomer, "200", "Main", "AccountMax");
+            assertEquals("Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move." ,failureSameAccount);
     }
     //String result = bank.processRequest(new CustomerID("testCustomer"), "SHOWMYACCOUNTS");
   //  String result = bank.processRequest(new CustomerID("testCustomer"), "SHOWMYACCOUNTS");

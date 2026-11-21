@@ -213,10 +213,10 @@ public class NewBank {
             return false;
         }
         BigDecimal inputAmount = AmountValidator.parseAmount(amount);
-        BigDecimal testAmount = AmountValidator.parseAmount("0");
-        if(inputAmount.compareTo(testAmount) == 0){
-            return false;
-        }
+        //BigDecimal testAmount = AmountValidator.parseAmount("0");
+        //if(inputAmount.compareTo(testAmount) == 0){
+        //    return false;
+        //}
         BigDecimal fromBalance = account.getBalance();
         if(fromBalance.compareTo(inputAmount) < 0){
             return false;
