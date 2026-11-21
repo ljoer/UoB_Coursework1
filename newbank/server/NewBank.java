@@ -22,7 +22,6 @@ public class NewBank {
     private void addTestData() {
         Customer bhagy = new Customer();
         bhagy.addAccount(new Account("Main", 1000.0));
-        bhagy.addAccount(new Account("Savings", 0.0));
         customers.put("Bhagy", bhagy);
 
         Customer christina = new Customer();
@@ -97,6 +96,15 @@ public class NewBank {
                 }
                 return createAccount(customer, accountName);
 
+             case "MOVE":
+                if (tokens.length != 4) {
+                    return "FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <Too>";
+                }
+                String amount = tokens[1];
+                String moveFrom = tokens[2];
+                String moveToo = tokens[3];
+                return moveBetweenAccounts(customers.get(customer.getKey()), amount, moveFrom, moveToo);
+
             default:
                 if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")) {
                     return "FAIL: Commands must be in uppercase.";
@@ -120,22 +128,21 @@ public class NewBank {
         }
         return "FAIL: Customer not found.";
     }
-}
-/* 
+
     // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise  
     // it tried to restore both accounts back to the original amount and raises an error.
-    private synchronized void moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveToo){
+    private synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveToo){
         if(verifyMoveAccounts(customer, moveFrom, moveToo) == false){
-            throw new IllegalArgumentException("Cannot find customers account.");
+            return "Cannot find customers accounts.";
         }
         if(verifyMoveAmount(customer, moveFrom, amount) == false){
-            throw new IllegalArgumentException("You cannot move more than is in your account.");
+            return "You cannot move more than is in your account.";
         }
-        if(verifyMoveDifferentAccounts(customer, moveFrom, moveToo) == false){
-            throw new IllegalArgumentException("You cannot move money into the same account. Please try again and select different accounts.");
+        if(!verifyMoveDifferentAccounts(customer, moveFrom, moveToo)){
+            return "You cannot move money into the same account. Please try again and select different accounts.";
         }
         if(verifyMoveAccountMax(customer, moveToo, amount) == false){
-            throw new IllegalArgumentException("Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.");
+            return "Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
         }
 
         BigDecimal moveAmount = AmountValidator.parseAmount(amount);
@@ -151,7 +158,7 @@ public class NewBank {
         boolean withdraw = fromAccount.withdraw(moveAmount);
 
         if(!withdraw){
-            return;
+            return "Withdraw Failure";
         }
         tooAccount.deposit(moveAmount);
 
@@ -159,12 +166,12 @@ public class NewBank {
         BigDecimal currentTooBalance = tooAccount.getBalance();
 
         if(currentFromBalance.compareTo(expectedFromBalance) == 0 && currentTooBalance.compareTo(expectedTooBalance) == 0){
-            return;
+            return "Money moved successfully";
         }else{
             boolean returnTooAcount = tooAccount.withdraw(moveAmount);
 
             if(!returnTooAcount){
-                throw new IllegalArgumentException("Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.");
+                return "Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
             }
             fromAccount.deposit(moveAmount);
 
@@ -172,9 +179,9 @@ public class NewBank {
             BigDecimal restoredTooBalance = tooAccount.getBalance();
 
             if(restoredFromBalance.compareTo(originalFromBalance) == 0 && restoredTooBalance.compareTo(originalTooBalance) == 0){
-                throw new IllegalArgumentException("Transaction failed. Please try again.");
+                return "Transaction failed. Please try again.";
             }else{
-                throw new IllegalArgumentException("Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.");
+                return "Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
             }
         }
     }
@@ -236,4 +243,3 @@ public class NewBank {
         return true;
     }
 }
-*/
