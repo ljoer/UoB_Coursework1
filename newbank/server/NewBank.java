@@ -103,15 +103,15 @@ public class NewBank {
                 }
                 String amount = tokens[1];
                 if (!VALID_AMOUNT_PATTERN.matcher(amount).matches()) {
-                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                    return "FAIL: Invalid amount. Amount much be in the form '1000'.";
                 }
                 String moveFrom = tokens[2];
                 if (!VALID_NAME_PATTERN.matcher(moveFrom).matches()) {
-                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                    return "FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
                 }
                 String moveToo = tokens[3];
                 if (!VALID_NAME_PATTERN.matcher(moveToo).matches()) {
-                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                    return "FAIL: Invalid too account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
                 }
                 return moveBetweenAccounts(customers.get(customer.getKey()), amount, moveFrom, moveToo);
 
