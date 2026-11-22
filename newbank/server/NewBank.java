@@ -165,16 +165,16 @@ public class NewBank {
         BigDecimal originalFromBalance = fromAccount.getBalance();
         BigDecimal originalToBalance = toAccount.getBalance();
         BigDecimal expectedFromBalance = originalFromBalance.subtract(moveAmount);
-        BigDecimal expectedTooBalance = originalToBalance.add(moveAmount);
+        BigDecimal expectedToBalance = originalToBalance.add(moveAmount);
         boolean withdraw = fromAccount.withdraw(moveAmount);
         if(!withdraw){
             return "FAIL: Withdraw Failure";
         }
         toAccount.deposit(moveAmount);
         BigDecimal currentFromBalance = fromAccount.getBalance();
-        BigDecimal currentTooBalance = toAccount.getBalance();
-        if(currentFromBalance.compareTo(expectedFromBalance) == 0 && currentTooBalance.compareTo(expectedTooBalance) == 0){
-            return "Money moved successfully";
+        BigDecimal currentToBalance = toAccount.getBalance();
+        if(currentFromBalance.compareTo(expectedFromBalance) == 0 && currentToBalance.compareTo(expectedToBalance) == 0){
+            return "SUCCESS: " +  amount + " moved successfully from " + moveFrom + " to " + moveTo + ".";
         }else{
             boolean returnTooAcount = toAccount.withdraw(moveAmount);
             if(!returnTooAcount){

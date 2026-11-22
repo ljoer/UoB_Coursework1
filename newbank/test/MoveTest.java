@@ -64,4 +64,35 @@ public class MoveTest {
         String failureSameAccount = bank.moveBetweenAccounts(testCustomer, "200", "Main", "AccountMax");
             assertEquals("FAIL: Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move." ,failureSameAccount);
     }
+
+    @Test
+    public void testSuccess(){
+        String expectedSuccessMessage = bank.moveBetweenAccounts(testCustomer, "100", "Main", "Savings");
+            assertEquals("SUCCESS: 100 moved successfully from Main to Savings." ,expectedSuccessMessage);
+        String result = bank.processRequest(testCustomerID, "SHOWMYACCOUNTS");
+            assertEquals("Main: 900.00\nSavings: 100.00\nAccountMax: 1000000.00\n", result);
+    }
+
+    @Test
+    public void testSimultaneousMove() throws InterruptedException{
+        Thread thread1 = new Thread(() -> {
+            bank.moveBetweenAccounts(testCustomer, "100", "Main", "Savings");
+        });
+        Thread thread2 = new Thread(() -> {
+            bank.moveBetweenAccounts(testCustomer, "100", "Main", "Savings");
+        });
+        Thread thread3 = new Thread(() -> {
+            bank.moveBetweenAccounts(testCustomer, "100", "Main", "Savings");
+        });
+        thread1.start();
+        thread2.start();
+        thread3.start();
+
+        thread1.join();
+        thread2.join();
+        thread3.join();
+
+        String result = bank.processRequest(testCustomerID, "SHOWMYACCOUNTS");
+        assertEquals("Main: 700.00\nSavings: 300.00\nAccountMax: 1000000.00\n", result);
+    }
 }
