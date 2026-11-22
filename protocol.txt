@@ -22,7 +22,17 @@ FAIL: Incorrect syntax. Expected: NEWACCOUNT <Name>
 
 MOVE <Amount> <From> <To>
 e.g. MOVE 100 Main Savings
-Returns SUCCESS or FAIL
+Returns SUCCESS: "amount" moved successfully from "FromAccount" to "ToAccount".
+e.g. SUCCESS: 100 moved successfully from Main to Savings.
+Or Fail with a reason, e.g.
+FAIL: Amount must be greater than 0 and at most 1000000.00.
+FAIL: You cannot move more than is in your account.
+FAIL: Cannot find customers accounts.
+FAIL: You cannot move money into the same account. Please try again and select different accounts.
+FAIL: Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.
+FAIL: Withdraw Failure
+FAIL: Transaction failed. Please try again.
+FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.
 
 PAY <Person/Company> <Ammount>
 e.g. PAY John 100
