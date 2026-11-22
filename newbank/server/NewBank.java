@@ -99,7 +99,7 @@ public class NewBank {
 
              case "MOVE":
                 if (tokens.length != 4) {
-                    return "FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <Too>";
+                    return "FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <To>";
                 }
                 String amount = tokens[1];
                 if (!VALID_AMOUNT_PATTERN.matcher(amount).matches()) {
@@ -141,49 +141,49 @@ public class NewBank {
 
     // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise  
     // it tried to restore both accounts back to the original amount and raises an error.
-    public synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveToo){
+    public synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveTo){
         BigDecimal moveAmount;
         try{
             moveAmount = AmountValidator.parseAmount(amount);
         } catch (IllegalArgumentException e) {
             return "FAIL: " + e.getMessage();
         }
-        if(!verifyMoveAccounts(customer, moveFrom, moveToo)){
+        if(!verifyMoveAccounts(customer, moveFrom, moveTo)){
             return "FAIL: Cannot find customers accounts.";
         }
         if(!verifyMoveAmount(customer, moveFrom, amount)){
             return "FAIL: You cannot move more than is in your account.";
         }
-        if(!verifyMoveDifferentAccounts(customer, moveFrom, moveToo)){
+        if(!verifyMoveDifferentAccounts(customer, moveFrom, moveTo)){
             return "FAIL: You cannot move money into the same account. Please try again and select different accounts.";
         }
-        if(!verifyMoveAccountMax(customer, moveToo, amount)){
+        if(!verifyMoveAccountMax(customer, moveTo, amount)){
             return "FAIL: Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
         }
         Account fromAccount = customer.getAccount(moveFrom);
-        Account tooAccount = customer.getAccount(moveToo);
+        Account toAccount = customer.getAccount(moveTo);
         BigDecimal originalFromBalance = fromAccount.getBalance();
-        BigDecimal originalTooBalance = tooAccount.getBalance();
+        BigDecimal originalToBalance = toAccount.getBalance();
         BigDecimal expectedFromBalance = originalFromBalance.subtract(moveAmount);
-        BigDecimal expectedTooBalance = originalTooBalance.add(moveAmount);
+        BigDecimal expectedTooBalance = originalToBalance.add(moveAmount);
         boolean withdraw = fromAccount.withdraw(moveAmount);
         if(!withdraw){
             return "FAIL: Withdraw Failure";
         }
-        tooAccount.deposit(moveAmount);
+        toAccount.deposit(moveAmount);
         BigDecimal currentFromBalance = fromAccount.getBalance();
-        BigDecimal currentTooBalance = tooAccount.getBalance();
+        BigDecimal currentTooBalance = toAccount.getBalance();
         if(currentFromBalance.compareTo(expectedFromBalance) == 0 && currentTooBalance.compareTo(expectedTooBalance) == 0){
             return "Money moved successfully";
         }else{
-            boolean returnTooAcount = tooAccount.withdraw(moveAmount);
+            boolean returnTooAcount = toAccount.withdraw(moveAmount);
             if(!returnTooAcount){
                 return "FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
             }
             fromAccount.deposit(moveAmount);
             BigDecimal restoredFromBalance = fromAccount.getBalance();
-            BigDecimal restoredTooBalance = tooAccount.getBalance();
-            if(restoredFromBalance.compareTo(originalFromBalance) == 0 && restoredTooBalance.compareTo(originalTooBalance) == 0){
+            BigDecimal restoredToBalance = toAccount.getBalance();
+            if(restoredFromBalance.compareTo(originalFromBalance) == 0 && restoredToBalance.compareTo(originalToBalance) == 0){
                 return "FAIL: Transaction failed. Please try again.";
             }else{
                 return "FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
@@ -192,8 +192,8 @@ public class NewBank {
     }
 
     // Making sure that both accounts belong to the customer. If they both belong to the customer then returns true
-    private synchronized boolean verifyMoveAccounts(Customer customer, String moveFrom, String moveToo){
-        if(customer.getAccount(moveFrom) == null || customer.getAccount(moveToo) == null){
+    private synchronized boolean verifyMoveAccounts(Customer customer, String moveFrom, String moveTo){
+        if(customer.getAccount(moveFrom) == null || customer.getAccount(moveTo) == null){
             return false;
         } else {
             return true;
@@ -216,16 +216,16 @@ public class NewBank {
     }
 
     // Making sure the "from" account and "too" account are different account. If they are different it returns true
-    private synchronized boolean verifyMoveDifferentAccounts(Customer customer, String moveFrom, String moveToo){
+    private synchronized boolean verifyMoveDifferentAccounts(Customer customer, String moveFrom, String moveTo){
         Account fromAccount = customer.getAccount(moveFrom);
         if(fromAccount == null){
             return false;
         }
-        Account tooAccount = customer.getAccount(moveToo);
-        if(tooAccount == null){
+        Account toAccount = customer.getAccount(moveTo);
+        if(toAccount == null){
             return false;
         }
-        if(fromAccount == tooAccount){
+        if(fromAccount == toAccount){
             return false;
         }
         return true;
@@ -233,14 +233,14 @@ public class NewBank {
 
     // Making sure that the amount moved + the "too" account < 1,000,000.00. If account after transfer is < 1,000,000.00
     // the method will return true
-    private synchronized boolean verifyMoveAccountMax(Customer customer, String moveToo, String amount){
-        Account tooAccount = customer.getAccount(moveToo);
-        if(tooAccount == null){
+    private synchronized boolean verifyMoveAccountMax(Customer customer, String moveTo, String amount){
+        Account toAccount = customer.getAccount(moveTo);
+        if(toAccount == null){
             return false;
         }
         BigDecimal moveAmount = AmountValidator.parseAmount(amount);
-        BigDecimal tooBalance = tooAccount.getBalance();
-        BigDecimal combinedAmount = moveAmount.add(tooBalance);
+        BigDecimal toBalance = toAccount.getBalance();
+        BigDecimal combinedAmount = moveAmount.add(toBalance);
         BigDecimal accountMax = new BigDecimal("1000000.00");
         if(combinedAmount.compareTo(accountMax) > 0){
             return false;

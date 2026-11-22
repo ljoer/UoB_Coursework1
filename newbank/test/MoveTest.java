@@ -25,7 +25,7 @@ public class MoveTest {
 
     @Test
     public void testMoveParsing(){
-        assertEquals("FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <Too>",
+        assertEquals("FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <To>",
                 bank.processRequest(testCustomerID, "MOVE"));
         assertEquals("FAIL: Amount must be greater than 0 and at most 1000000.00.",
                 bank.processRequest(testCustomerID, "MOVE abc Main Savings"));
