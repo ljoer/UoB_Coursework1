@@ -149,16 +149,16 @@ public class NewBank {
             return "FAIL: " + e.getMessage();
         }
         if(!verifyMoveAccounts(customer, moveFrom, moveToo)){
-            return "Cannot find customers accounts.";
+            return "FAIL: Cannot find customers accounts.";
         }
         if(!verifyMoveAmount(customer, moveFrom, amount)){
-            return "You cannot move more than is in your account.";
+            return "FAIL: You cannot move more than is in your account.";
         }
         if(!verifyMoveDifferentAccounts(customer, moveFrom, moveToo)){
-            return "You cannot move money into the same account. Please try again and select different accounts.";
+            return "FAIL: You cannot move money into the same account. Please try again and select different accounts.";
         }
         if(!verifyMoveAccountMax(customer, moveToo, amount)){
-            return "Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
+            return "FAIL: Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
         }
         Account fromAccount = customer.getAccount(moveFrom);
         Account tooAccount = customer.getAccount(moveToo);
@@ -168,7 +168,7 @@ public class NewBank {
         BigDecimal expectedTooBalance = originalTooBalance.add(moveAmount);
         boolean withdraw = fromAccount.withdraw(moveAmount);
         if(!withdraw){
-            return "Withdraw Failure";
+            return "FAIL: Withdraw Failure";
         }
         tooAccount.deposit(moveAmount);
         BigDecimal currentFromBalance = fromAccount.getBalance();
@@ -178,15 +178,15 @@ public class NewBank {
         }else{
             boolean returnTooAcount = tooAccount.withdraw(moveAmount);
             if(!returnTooAcount){
-                return "Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
+                return "FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
             }
             fromAccount.deposit(moveAmount);
             BigDecimal restoredFromBalance = fromAccount.getBalance();
             BigDecimal restoredTooBalance = tooAccount.getBalance();
             if(restoredFromBalance.compareTo(originalFromBalance) == 0 && restoredTooBalance.compareTo(originalTooBalance) == 0){
-                return "Transaction failed. Please try again.";
+                return "FAIL: Transaction failed. Please try again.";
             }else{
-                return "Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
+                return "FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
             }
         }
     }
