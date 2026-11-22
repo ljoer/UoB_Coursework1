@@ -27,7 +27,7 @@ public class MoveTest {
     public void testMoveParsing(){
         assertEquals("FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <Too>",
                 bank.processRequest(testCustomerID, "MOVE"));
-        assertEquals("FAIL: Invalid amount. Amount must be in the form '1000'.",
+        assertEquals("FAIL: Amount must be greater than 0 and at most 1000000.00.",
                 bank.processRequest(testCustomerID, "MOVE abc Main Savings"));
         assertEquals("FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.",
                 bank.processRequest(testCustomerID, "MOVE 200 ¬¬¬¬ Savings"));
@@ -46,9 +46,9 @@ public class MoveTest {
     @Test
     public void testVerifyMoveAmount(){
         String failureMoveNothing = bank.moveBetweenAccounts(testCustomer, "0", "Main", "Savings");
-            assertEquals("You cannot move more than is in your account." ,failureMoveNothing);
+            assertEquals("FAIL: Amount must be greater than 0 and at most 1000000.00." ,failureMoveNothing);
         String failureLessThan0 = bank.moveBetweenAccounts(testCustomer, "-1", "Main", "Savings");
-            assertEquals("FAIL: Invalid amount. Amount much be in the form '1000'." ,failureLessThan0);
+            assertEquals("FAIL: Amount must contain digits with at most two decimal places." ,failureLessThan0);
         String failureNotEnough = bank.moveBetweenAccounts(testCustomer, "1001", "Main", "Savings");
             assertEquals("You cannot move more than is in your account." ,failureNotEnough);
     }

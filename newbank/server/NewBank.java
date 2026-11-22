@@ -103,7 +103,7 @@ public class NewBank {
                 }
                 String amount = tokens[1];
                 if (!VALID_AMOUNT_PATTERN.matcher(amount).matches()) {
-                    return "FAIL: Invalid amount. Amount must be in the form '1000'.";
+                    return "FAIL: Amount must be greater than 0 and at most 1000000.00.";
                 }
                 String moveFrom = tokens[2];
                 if (!VALID_NAME_PATTERN.matcher(moveFrom).matches()) {
@@ -142,6 +142,13 @@ public class NewBank {
     // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise  
     // it tried to restore both accounts back to the original amount and raises an error.
     public synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveToo){
+        BigDecimal moveAmount;
+        try{
+            moveAmount = AmountValidator.parseAmount(amount);
+        } catch (IllegalArgumentException e) {
+            return "FAIL: " + e.getMessage();
+        }
+
         if(!verifyMoveAccounts(customer, moveFrom, moveToo)){
             return "Cannot find customers accounts.";
         }
@@ -154,8 +161,7 @@ public class NewBank {
         if(!verifyMoveAccountMax(customer, moveToo, amount)){
             return "Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
         }
-
-        BigDecimal moveAmount = AmountValidator.parseAmount(amount);
+        
         Account fromAccount = customer.getAccount(moveFrom);
         Account tooAccount = customer.getAccount(moveToo);
         
@@ -213,10 +219,6 @@ public class NewBank {
             return false;
         }
         BigDecimal inputAmount = AmountValidator.parseAmount(amount);
-        //BigDecimal testAmount = AmountValidator.parseAmount("0");
-        //if(inputAmount.compareTo(testAmount) == 0){
-        //    return false;
-        //}
         BigDecimal fromBalance = account.getBalance();
         if(fromBalance.compareTo(inputAmount) < 0){
             return false;
