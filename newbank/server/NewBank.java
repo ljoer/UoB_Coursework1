@@ -148,7 +148,6 @@ public class NewBank {
         } catch (IllegalArgumentException e) {
             return "FAIL: " + e.getMessage();
         }
-
         if(!verifyMoveAccounts(customer, moveFrom, moveToo)){
             return "Cannot find customers accounts.";
         }
@@ -161,39 +160,29 @@ public class NewBank {
         if(!verifyMoveAccountMax(customer, moveToo, amount)){
             return "Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
         }
-        
         Account fromAccount = customer.getAccount(moveFrom);
         Account tooAccount = customer.getAccount(moveToo);
-        
         BigDecimal originalFromBalance = fromAccount.getBalance();
         BigDecimal originalTooBalance = tooAccount.getBalance();
-
         BigDecimal expectedFromBalance = originalFromBalance.subtract(moveAmount);
         BigDecimal expectedTooBalance = originalTooBalance.add(moveAmount);
-
         boolean withdraw = fromAccount.withdraw(moveAmount);
-
         if(!withdraw){
             return "Withdraw Failure";
         }
         tooAccount.deposit(moveAmount);
-
         BigDecimal currentFromBalance = fromAccount.getBalance();
         BigDecimal currentTooBalance = tooAccount.getBalance();
-
         if(currentFromBalance.compareTo(expectedFromBalance) == 0 && currentTooBalance.compareTo(expectedTooBalance) == 0){
             return "Money moved successfully";
         }else{
             boolean returnTooAcount = tooAccount.withdraw(moveAmount);
-
             if(!returnTooAcount){
                 return "Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
             }
             fromAccount.deposit(moveAmount);
-
             BigDecimal restoredFromBalance = fromAccount.getBalance();
             BigDecimal restoredTooBalance = tooAccount.getBalance();
-
             if(restoredFromBalance.compareTo(originalFromBalance) == 0 && restoredTooBalance.compareTo(originalTooBalance) == 0){
                 return "Transaction failed. Please try again.";
             }else{
