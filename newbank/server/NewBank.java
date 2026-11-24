@@ -2,7 +2,10 @@ package newbank.server;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 public class NewBank {
@@ -115,8 +118,18 @@ public class NewBank {
                 }
                 return moveBetweenAccounts(customers.get(customer.getKey()), amount, moveFrom, moveToo);
 
+            case "HISTORY":
+                if (tokens.length != 2) {
+                    return "FAIL: Incorrect syntax. Expected: HISTORY <Account>";
+                }
+                if (!VALID_NAME_PATTERN.matcher(tokens[1]).matches()) {
+                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                }
+                return showHistory(customer, tokens[1]);
+
             default:
-                if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")) {
+                if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")
+                        || command.equalsIgnoreCase("HISTORY")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
                 return "FAIL: Unknown command '" + command + "'.";
@@ -137,6 +150,38 @@ public class NewBank {
             return "SUCCESS: Account " + accountName + " created.";
         }
         return "FAIL: Customer not found.";
+    }
+
+    private String showHistory(CustomerID customer, String accountName) {
+        Account account = customers.get(customer.getKey()).getAccount(accountName);
+        if (account == null) {
+            return "FAIL: Account not found.";
+        }
+        List<Transaction> history = account.getHistory();
+        if (history.isEmpty()) {
+            return "No transactions for account " + accountName + ".";
+        }
+        StringBuilder response = new StringBuilder("History for account " + accountName + ":\n");
+        response.append("ID | Time (UTC) | Type | Amount | Other party\n");
+        for (Transaction transaction : history) {
+            response.append(transaction).append('\n');
+        }
+        return response.toString();
+    }
+
+    // Record only after the entire transfer succeeds. PAY can use this helper
+    // with PAY_OUT/PAY_IN and the sender/recipient names once PAY is implemented.
+    // Resolve <From> within the sender and <To> within the recipient first.
+    private void recordSuccessfulTransfer(Account from, Account to, BigDecimal amount,
+                                          Transaction.Type outgoing, Transaction.Type incoming,
+                                          String sender, String recipient) {
+        UUID id = UUID.randomUUID();
+        Instant timestamp = Instant.now();
+        // Construct both entries before publishing either of them.
+        Transaction debit = new Transaction(id, timestamp, outgoing, amount, recipient);
+        Transaction credit = new Transaction(id, timestamp, incoming, amount, sender);
+        from.addTransaction(debit);
+        to.addTransaction(credit);
     }
 
     // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise  
@@ -174,6 +219,8 @@ public class NewBank {
         BigDecimal currentFromBalance = fromAccount.getBalance();
         BigDecimal currentToBalance = toAccount.getBalance();
         if(currentFromBalance.compareTo(expectedFromBalance) == 0 && currentToBalance.compareTo(expectedToBalance) == 0){
+            recordSuccessfulTransfer(fromAccount, toAccount, moveAmount,
+                    Transaction.Type.MOVE_OUT, Transaction.Type.MOVE_IN, moveFrom, moveTo);
             return "SUCCESS: " +  amount + " moved successfully from " + moveFrom + " to " + moveTo + ".";
         }else{
             boolean returnTooAcount = toAccount.withdraw(moveAmount);

@@ -34,6 +34,47 @@ FAIL: Withdraw Failure
 FAIL: Transaction failed. Please try again.
 FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.
 
-PAY <Person/Company> <Ammount>
-e.g. PAY John 100
-Returns SUCCESS or FAIL
+HISTORY <Account>
+Shows completed transfers for one of the logged-in customer's accounts.
+<Account> is the case-sensitive account name (1-30 ASCII letters, numbers or underscores).
+Only the owner's accounts are searched. An unknown account and another customer's
+account both return FAIL: Account not found.
+
+e.g. HISTORY Main
+For an account with transactions, returns:
+History for account Main:
+ID | Time (UTC) | Type | Amount | Other party
+550e8400-e29b-41d4-a716-446655440000 | 2026-11-24T10:00:00Z | MOVE_OUT | 10.00 | Savings
+
+Entries are in completion order, oldest first. Each successful MOVE has one
+MOVE_OUT entry for its source and one MOVE_IN entry for its destination, with the
+same unique transaction ID, UTC timestamp and positive two-decimal amount.
+The other party is the other account's name. Failed or rolled-back transfers do
+not create completed entries. Opening balances and NEWACCOUNT do not create entries.
+History uses the existing multiline response convention: a populated response
+ends in a newline, followed by the handler's newline (a blank line on the wire).
+
+For an account with no transactions, returns one line:
+No transactions for account Main.
+Or FAIL with a reason, e.g.
+FAIL: Incorrect syntax. Expected: HISTORY <Account>
+FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.
+FAIL: Account not found.
+FAIL: Commands must be in uppercase.
+
+History is held in memory and resets when the server restarts. Transfers made
+before history recording was added cannot be reconstructed.
+PAY is not implemented yet. Its successful-transfer path must record a PAY_OUT
+entry for the sender and a PAY_IN entry for the recipient, sharing an ID and
+timestamp and naming the other customer. The recording helper in NewBank is
+ready for that integration; PAY history is not available until PAY is added.
+
+PAY <Recipient> <Amount> <From> <To>
+Agreed command syntax; PAY is not implemented on this branch yet.
+<Recipient> identifies the receiving person/company, <From> is the sender's
+account name, and <To> is that recipient's account name. Resolve each account
+within its owner's accounts; do not choose a default source or destination.
+e.g. PAY John 25.00 Main Checking
+When implemented, returns SUCCESS or FAIL with a reason.
+A successful payment must appear in HISTORY <From> for the sender and
+HISTORY <To> for the recipient. Other accounts must not receive its entries.
