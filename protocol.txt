@@ -37,3 +37,15 @@ FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidan
 PAY <Person/Company> <Ammount>
 e.g. PAY John 100
 Returns SUCCESS or FAIL
+
+HELP
+Returns the list of available commands and what each one needs, starting with "Available commands:".
+Or FAIL with the reason, e.g.
+FAIL: HELP does not accept arguments.
+
+Unknown or lowercase commands
+These return FAIL, and the customer can enter another command.
+e.g. XYZ
+Returns FAIL: UNKNOWN_COMMAND 'XYZ'. Type HELP to see available commands.
+e.g. help
+Returns FAIL: Commands must be in uppercase.
