@@ -23,7 +23,7 @@ public class HelpTest {
         String help = bank.processRequest(john, "HELP");
         assertTrue(help.startsWith("Available commands:"));
         String[] commands = {"SHOWMYACCOUNTS", "NEWACCOUNT <Name>", "MOVE <Amount> <From> <To>",
-                "PAY <Entity> <Amount>", "HISTORY <Account>", "HELP", "QUIT"};
+                "PAY <Recipient> <Amount> <From> <To>","HISTORY <Account>", "HELP", "QUIT"};
         for (String command : commands) {
             assertTrue(help.contains(command), "HELP should list " + command);
         }

@@ -139,7 +139,7 @@ public class NewBank {
                 "SHOWMYACCOUNTS - Show your accounts and balances.",
                 "NEWACCOUNT <Name> - Create a new account. Name: 1-30 letters, numbers or underscores.",
                 "MOVE <Amount> <From> <To> - Move money between two of your accounts. Amount: more than 0, up to 1000000.00, max 2 decimal places.",
-                "PAY <Entity> <Amount> - Pay a person or company. Entity: 1-30 letters, numbers or underscores.",
+                "PAY <Recipient> <Amount> <From> <To> - Pay another NewBank customer from your <From> account into their <To> account.",
                 "HISTORY <Account> - Show recent transactions on one of your accounts.",
                 "HELP - Show this list.",
                 "QUIT - End your session.",
