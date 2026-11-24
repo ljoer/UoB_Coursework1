@@ -2,6 +2,9 @@ package newbank.server;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Stores balances and performs individual balance operations in exact cents.
@@ -11,6 +14,7 @@ public class Account {
 
 	private final String accountName;
 	private BigDecimal balance;
+	private final List<Transaction> history = new ArrayList<>();
 
 	/**
 	 * Keeps existing seed data and callers compatible. New monetary code should
@@ -45,6 +49,17 @@ public class Account {
 	/** Returns an immutable balance value with two decimal places. */
 	public synchronized BigDecimal getBalance() {
 		return balance;
+	}
+
+	/** Returns a read-only snapshot, oldest entry first. */
+	public synchronized List<Transaction> getHistory() {
+		return List.copyOf(history);
+	}
+
+	// Only the transfer coordinator records completed operations. Deposits,
+	// withdrawals and rollback steps must not create their own history entries.
+	synchronized void addTransaction(Transaction transaction) {
+		history.add(Objects.requireNonNull(transaction));
 	}
 
 	/**
