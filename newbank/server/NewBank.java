@@ -119,7 +119,7 @@ public class NewBank {
                 if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
-                return "FAIL: Unknown command '" + command + "'.";
+                return "FAIL: UNKNOWN_COMMAND '" + command + "'. Type HELP to see available commands.";
         }
     }
 
