@@ -57,7 +57,7 @@ Stop the client, then the server, with `Ctrl+C`. Recompile and restart both afte
 | `Connection refused`                 | Start the server first.                             |
 | `Address already in use`             | A server is already running on port 14002. Stop it. |
 | `Could not find or load main class`  | Run from the repo root, after compiling.            |
-| `FAIL`                               | Unknown command. Commands are case-sensitive.       |
+| `FAIL: UNKNOWN_COMMAND`              | Check the spelling, or type `HELP` for commands.    |
 | Endless `null` after `Log In Failed` | Known bug. Press `Ctrl+C` and restart the client.   |
 
 

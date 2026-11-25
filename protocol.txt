@@ -78,3 +78,15 @@ e.g. PAY John 25.00 Main Checking
 When implemented, returns SUCCESS or FAIL with a reason.
 A successful payment must appear in HISTORY <From> for the sender and
 HISTORY <To> for the recipient. Other accounts must not receive its entries.
+
+HELP
+Returns the list of available commands and what each one needs, starting with "Available commands:".
+Or FAIL with the reason, e.g.
+FAIL: HELP does not accept arguments.
+
+Unknown or lowercase commands
+These return FAIL, and the customer can enter another command.
+e.g. XYZ
+Returns FAIL: UNKNOWN_COMMAND 'XYZ'. Type HELP to see available commands.
+e.g. help
+Returns FAIL: Commands must be in uppercase.

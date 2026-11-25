@@ -127,13 +127,36 @@ public class NewBank {
                 }
                 return showHistory(customer, tokens[1]);
 
+            case "HELP":
+                if (tokens.length != 1) {
+                    return "FAIL: HELP does not accept arguments.";
+                }
+                return helpText();
+
             default:
                 if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")
-                        || command.equalsIgnoreCase("HISTORY")) {
+                        || command.equalsIgnoreCase("MOVE") || command.equalsIgnoreCase("HISTORY")
+                        || command.equalsIgnoreCase("HELP")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
-                return "FAIL: Unknown command '" + command + "'.";
+                return "FAIL: UNKNOWN_COMMAND '" + command + "'. Type HELP to see available commands.";
         }
+    }
+
+    // R07: lists the available commands and what each one needs.
+    // PAY, HISTORY and QUIT use the syntax agreed in the Sprint 3 backlog;
+    // update their lines here if the syntax changes.
+    private String helpText() {
+        return String.join("\n",
+                "Available commands:",
+                "SHOWMYACCOUNTS - Show your accounts and balances.",
+                "NEWACCOUNT <Name> - Create a new account. Name: 1-30 letters, numbers or underscores.",
+                "MOVE <Amount> <From> <To> - Move money between two of your accounts. Amount: more than 0, up to 1000000.00, max 2 decimal places.",
+                "PAY <Recipient> <Amount> <From> <To> - Pay another NewBank customer from your <From> account into their <To> account.",
+                "HISTORY <Account> - Show recent transactions on one of your accounts.",
+                "HELP - Show this list.",
+                "QUIT - End your session.",
+                "Commands must be in uppercase.");
     }
 
     private String showMyAccounts(CustomerID customer) {
