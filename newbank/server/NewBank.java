@@ -189,7 +189,7 @@ public class NewBank {
         }
 
         }
-    }
+
 
     // R07: lists the available commands and what each one needs.
     // PAY, HISTORY and QUIT use the syntax agreed in the Sprint 3 backlog;
