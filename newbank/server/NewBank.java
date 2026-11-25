@@ -37,8 +37,7 @@ public class NewBank {
         customers.put("John", john);
     }
 
-    // RO2
-    // Add a new customer to the customers database
+    // RO2: Add a new customer to the customers database
     public void addNewCustomer(String customerID, Customer customer){
         customers.put(customerID, customer);
     }
@@ -53,6 +52,16 @@ public class NewBank {
         }
         return null;
     }
+
+    //R05: Required for getting a payeeID
+    public synchronized CustomerID getLogInDetails(String userName) {
+        if(customers.containsKey(userName)) {
+            return new CustomerID(userName);
+        }
+        return null;
+    }
+
+
 
     // commands from the NewBank customer are processed in this method
     public synchronized String processRequest(CustomerID customer, String request) {
@@ -94,6 +103,7 @@ public class NewBank {
                 if (tokens.length != 2) {
                     return "FAIL: Incorrect syntax. Expected: NEWACCOUNT <Name>";
                 }
+
                 String accountName = tokens[1];
                 if (!VALID_NAME_PATTERN.matcher(accountName).matches()) {
                     return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
@@ -133,13 +143,50 @@ public class NewBank {
                 }
                 return helpText();
 
+            case "PAY":
+                if (tokens.length != 5) {
+                    return "FAIL: Incorrect syntax. Expected: PAY <recipient> <amount> <from> <to>";
+                }
+
+                String recipient = tokens[1];
+                BigDecimal transaction = AmountValidator.parseAmount(tokens[2]);
+
+                //Check payee/creditor exists
+                if (!customers.containsKey(recipient)){
+                    return String.format("%s does not have a registered bank account", recipient);
+                }
+
+                //Get account details
+                String accountRef = tokens[3];
+                String creditorAccountRef = tokens[4];
+                CustomerID creditorID = getLogInDetails(recipient);
+                Customer creditor = customers.get(creditorID.getKey());
+                Customer debtor = customers.get(customer.getKey());
+                Account debtorAccount = debtor.getAccount(accountRef);
+                Account creditorAccount = creditor.getAccount(creditorAccountRef);
+
+                // Check valid accounts for debtor and creditor
+                if (!debtor.hasAccount(accountRef)){
+                    return "FAIL: No Account Exists";
+                }
+                else if(!creditor.hasAccount(creditorAccountRef)){
+                    return "FAIL: The account you are trying to pay in to does not exist";
+                }
+
+                debtorAccount.withdraw(transaction);
+                creditorAccount.deposit(transaction);
+
+                return String.format("You have paid %s %.2f",recipient, transaction);
+
             default:
                 if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")
                         || command.equalsIgnoreCase("MOVE") || command.equalsIgnoreCase("HISTORY")
                         || command.equalsIgnoreCase("HELP")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
-                return "FAIL: UNKNOWN_COMMAND '" + command + "'. Type HELP to see available commands.";
+
+                return "FAIL: Unknown command '" + command + "'.";
+
         }
     }
 
@@ -207,7 +254,7 @@ public class NewBank {
         to.addTransaction(credit);
     }
 
-    // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise  
+    // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise
     // it tried to restore both accounts back to the original amount and raises an error.
     public synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveTo){
         BigDecimal moveAmount;

@@ -39,6 +39,7 @@ public class NewBankClientHandler extends Thread {
             // if the user is authenticated then get requests from the user and process them
             if (customer != null) {
                 out.println("Log In Successful. What do you want to do?");
+
                 while (true) {
                     String request = in.readLine();
                     if (request == null) {
