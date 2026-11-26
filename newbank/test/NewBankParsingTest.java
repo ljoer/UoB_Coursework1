@@ -85,7 +85,7 @@ public class NewBankParsingTest {
             assertEquals("Enter Username", clientIn.readLine());
             clientOut.println("Bhagy");
             assertEquals("Enter Password", clientIn.readLine());
-            clientOut.println("password");
+            clientOut.println("Password");
             assertEquals("Checking Details...", clientIn.readLine());
             assertEquals("Log In Successful. What do you want to do?", clientIn.readLine());
 

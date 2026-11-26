@@ -41,7 +41,7 @@ public class HistorySocketTest {
                 assertEquals("Enter Username", in.readLine());
                 out.println(username);
                 assertEquals("Enter Password", in.readLine());
-                out.println("password");
+                out.println("Password");
                 assertEquals("Checking Details...", in.readLine());
                 assertEquals("Log In Successful. What do you want to do?", in.readLine());
 
