@@ -39,13 +39,13 @@ public class HistoryTest {
         customer.addAccount(main);
         customer.addAccount(savings);
         customer.addAccount(new Account("Full", new BigDecimal("1000000.00")));
-        bank.addNewCustomer("R09_Owner_" + suffix, customer);
+        bank.addNewCustomer("R09_Owner_" + suffix, "password", customer);
         owner = bank.checkLogInDetails("R09_Owner_" + suffix, "password");
 
         Customer otherCustomer = new Customer();
         otherCustomer.addAccount(new Account("Main", BigDecimal.ZERO));
         otherCustomer.addAccount(new Account("Private", BigDecimal.ZERO));
-        bank.addNewCustomer("R09_Other_" + suffix, otherCustomer);
+        bank.addNewCustomer("R09_Other_" + suffix, "password", otherCustomer);
         other = bank.checkLogInDetails("R09_Other_" + suffix, "password");
     }
 

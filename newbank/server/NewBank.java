@@ -7,11 +7,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.Map;
 
 public class NewBank {
 
     private static final NewBank bank = new NewBank();
     private HashMap<String,Customer> customers;
+    private Map<String, String> passwordHashes;
 
     // R06 & R07 Constraints
     private static final int MAX_COMMAND_BYTES = 1024;
@@ -20,6 +22,7 @@ public class NewBank {
 
     private NewBank() {
         customers = new HashMap<>();
+        passwordHashes = new HashMap<>();
         addTestData();
     }
 
@@ -27,14 +30,17 @@ public class NewBank {
         Customer bhagy = new Customer();
         bhagy.addAccount(new Account("Main", 1000.0));
         customers.put("Bhagy", bhagy);
+        passwordHashes.put("Bhagy", PasswordHasher.hash("Password"));
 
         Customer christina = new Customer();
         christina.addAccount(new Account("Savings", 1500.0));
         customers.put("Christina", christina);
+        passwordHashes.put("Christina", PasswordHasher.hash("Password"));
 
         Customer john = new Customer();
         john.addAccount(new Account("Checking", 250.0));
         customers.put("John", john);
+        passwordHashes.put("John", PasswordHasher.hash("Password"));
     }
 
     // RO2
@@ -43,15 +49,26 @@ public class NewBank {
         customers.put(customerID, customer);
     }
 
+    public void addNewCustomer(String customerID, String password, Customer customer) {
+        if (customerID == null || password == null || password.isEmpty() || customer == null) {
+            throw new IllegalArgumentException("Customer ID, password and customer are required.");
+        }
+
+        customers.put(customerID, customer);
+        passwordHashes.put(customerID, PasswordHasher.hash(password));
+    }
+
     public static NewBank getBank() {
         return bank;
     }
 
     public synchronized CustomerID checkLogInDetails(String userName, String password) {
-        if(customers.containsKey(userName)) {
-            return new CustomerID(userName);
+        String storedHash = passwordHashes.get(userName);
+        if (!PasswordHasher.verify(password, storedHash)) {
+            return null;
         }
-        return null;
+
+        return new CustomerID(userName);
     }
 
     // commands from the NewBank customer are processed in this method
