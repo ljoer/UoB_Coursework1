@@ -25,7 +25,7 @@ public class HistorySocketTest {
         Customer customer = new Customer();
         customer.addAccount(new Account("Main", 100.0));
         customer.addAccount(new Account("Savings", 0.0));
-        NewBank.getBank().addNewCustomer(username, customer);
+        NewBank.getBank().addNewCustomer(username, "Password", customer);
 
         try (ServerSocket listener = new ServerSocket(0);
              Socket client = new Socket("127.0.0.1", listener.getLocalPort());
