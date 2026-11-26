@@ -20,6 +20,8 @@ public class NewBank {
     private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{1,30}$");
     private static final Pattern VALID_AMOUNT_PATTERN = Pattern.compile("^\\d+(\\.\\d{1,2})?$");
 
+    public static final String QUIT_RESPONSE = "SUCCESS: Goodbye.";
+
     private NewBank() {
         customers = new HashMap<>();
         passwordHashes = new HashMap<>();
@@ -144,6 +146,12 @@ public class NewBank {
                 }
                 return showHistory(customer, tokens[1]);
 
+            case "QUIT":
+                if (tokens.length != 1) {
+                    return "FAIL: QUIT does not accept arguments.";
+                }
+                return QUIT_RESPONSE;
+
             case "HELP":
                 if (tokens.length != 1) {
                     return "FAIL: HELP does not accept arguments.";
@@ -153,7 +161,7 @@ public class NewBank {
             default:
                 if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")
                         || command.equalsIgnoreCase("MOVE") || command.equalsIgnoreCase("HISTORY")
-                        || command.equalsIgnoreCase("HELP")) {
+                        || command.equalsIgnoreCase("HELP") || command.equalsIgnoreCase("QUIT")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
                 return "FAIL: UNKNOWN_COMMAND '" + command + "'. Type HELP to see available commands.";
