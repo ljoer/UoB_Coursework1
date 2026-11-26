@@ -28,8 +28,8 @@ public class NewBankSessionIsolationTest {
 		Customer secondCustomer = new Customer();
 		secondCustomer.addAccount(new Account("Savings", 1500.0));
 		secondCustomer.addAccount(new Account("Reserve", 25.0));
-		NewBank.getBank().addNewCustomer("R14_DisconnectingCustomer", firstCustomer);
-		NewBank.getBank().addNewCustomer("R14_ActiveCustomer", secondCustomer);
+		NewBank.getBank().addNewCustomer("R14_DisconnectingCustomer","Password", firstCustomer);
+		NewBank.getBank().addNewCustomer("R14_ActiveCustomer","Password", secondCustomer);
 
 		try (ServerSocket listener = new ServerSocket(0);
 			 Socket firstClient = new Socket("127.0.0.1", listener.getLocalPort());
@@ -95,7 +95,7 @@ public class NewBankSessionIsolationTest {
 		assertEquals("Enter Username", in.readLine());
 		out.println(username);
 		assertEquals("Enter Password", in.readLine());
-		out.println("password");
+		out.println("Password");
 		assertEquals("Checking Details...", in.readLine());
 		assertEquals("Log In Successful. What do you want to do?", in.readLine());
 	}
