@@ -40,7 +40,7 @@ java -cp out newbank.client.ExampleClient
 
 Log in as `Bhagy`, `Christina` or `John` (case-sensitive). Passwords aren't checked yet, so any value works. Then try `SHOWMYACCOUNTS`.
 
-Stop the client, then the server, with `Ctrl+C`. Recompile and restart both after code changes. Data is held in memory, so it resets when the server restarts.
+Type `QUIT` to log out and close the client. Stop the server with `Ctrl+C`. Recompile and restart both after code changes. Data is held in memory, so it resets when the server restarts.
 
 ## Project structure
 
@@ -58,7 +58,6 @@ Stop the client, then the server, with `Ctrl+C`. Recompile and restart both afte
 | `Address already in use`             | A server is already running on port 14002. Stop it. |
 | `Could not find or load main class`  | Run from the repo root, after compiling.            |
 | `FAIL: UNKNOWN_COMMAND`              | Check the spelling, or type `HELP` for commands.    |
-| Endless `null` after `Log In Failed` | Known bug. Press `Ctrl+C` and restart the client.   |
 
 
 
