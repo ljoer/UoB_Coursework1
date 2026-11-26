@@ -28,8 +28,8 @@ public class NewBankSessionIsolationTest {
 		Customer secondCustomer = new Customer();
 		secondCustomer.addAccount(new Account("Savings", 1500.0));
 		secondCustomer.addAccount(new Account("Reserve", 25.0));
-		NewBank.getBank().addNewCustomer("R14_DisconnectingCustomer", firstCustomer);
-		NewBank.getBank().addNewCustomer("R14_ActiveCustomer", secondCustomer);
+		NewBank.getBank().addNewCustomer("R14_DisconnectingCustomer","Password", firstCustomer);
+		NewBank.getBank().addNewCustomer("R14_ActiveCustomer","Password", secondCustomer);
 
 		try (ServerSocket listener = new ServerSocket(0);
 			 Socket firstClient = new Socket("127.0.0.1", listener.getLocalPort());
