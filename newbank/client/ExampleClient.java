@@ -30,6 +30,8 @@ public class ExampleClient extends Thread{
 				} catch (IOException e) {
 					System.out.println("Connection to server lost: " + e.getMessage());
 				}
+				// The keyboard loop is blocked waiting for input and can't be interrupted, so exit here
+				System.exit(0);
 			}
 		};
 		bankServerResponceThread.start();
@@ -37,16 +39,16 @@ public class ExampleClient extends Thread{
 
 
 	public void run() {
-		while(true) {
-			try {
-				while(true) {
-					String command = userInput.readLine();
-					bankServerOut.println(command);
-				}
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+		try {
+			String command;
+			while ((command = userInput.readLine()) != null) {
+				bankServerOut.println(command);
 			}
+			// Input has ended: tell the server we're done, so it closes the session
+			server.shutdownOutput();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
 	}
 

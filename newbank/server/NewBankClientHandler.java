@@ -58,6 +58,11 @@ public class NewBankClientHandler extends Thread {
                     System.out.println("Request from " + customer.getKey());
                     String response = bank.processRequest(customer, request);
                     out.println(response);
+
+                    // Leaving the loop lets the finally block close the connection
+                    if (NewBank.QUIT_RESPONSE.equals(response)) {
+                        break;
+                    }
                 }
             }
         } catch (IOException e) {

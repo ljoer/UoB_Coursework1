@@ -84,6 +84,12 @@ Returns the list of available commands and what each one needs, starting with "A
 Or FAIL with the reason, e.g.
 FAIL: HELP does not accept arguments.
 
+QUIT
+Ends the session. The server sends a final response, then closes the connection, and the client exits.
+Returns SUCCESS: Goodbye.
+Or FAIL with the reason, and the session stays open, e.g.
+FAIL: QUIT does not accept arguments.
+
 Unknown or lowercase commands
 These return FAIL, and the customer can enter another command.
 e.g. XYZ
