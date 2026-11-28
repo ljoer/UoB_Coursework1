@@ -151,9 +151,9 @@ public class NewBank {
                 String recipient = tokens[1];
                 BigDecimal transaction = AmountValidator.parseAmount(tokens[2]);
 
-                //Check payee/creditor exists
+                //Check payee/creditor exists (Must check before getting account details)
                 if (!customers.containsKey(recipient)){
-                    return String.format("%s does not have a registered bank account", recipient);
+                    return String.format("FAIL: %s does not have a registered bank account", recipient);
                 }
 
                 //Get account details
@@ -164,13 +164,22 @@ public class NewBank {
                 Customer debtor = customers.get(customer.getKey());
                 Account debtorAccount = debtor.getAccount(accountRef);
                 Account creditorAccount = creditor.getAccount(creditorAccountRef);
+                BigDecimal debtorBalance = debtorAccount.getBalance();
 
-                // Check valid accounts for debtor and creditor
                 if (!debtor.hasAccount(accountRef)){
-                    return "FAIL: No Account Exists";
+                    return "FAIL: No account exists";
                 }
-                else if(!creditor.hasAccount(creditorAccountRef)){
+                if(!creditor.hasAccount(creditorAccountRef)){
                     return "FAIL: The account you are trying to pay in to does not exist";
+                }
+                if (transaction == null){
+                    return "FAIL: Invalid amount.";
+                }
+                if (transaction.compareTo(debtorBalance) > 0){
+                    return "FAIL: Insufficient Funds.";
+                }
+                if (debtorAccount == creditorAccount){
+                    return "FAIL: Cannot pay same account.";
                 }
 
                 debtorAccount.withdraw(transaction);
@@ -179,11 +188,12 @@ public class NewBank {
                 return String.format("You have paid %s %.2f",recipient, transaction);
 
             default:
-                if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")
+                if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT") || command.equalsIgnoreCase("PAY")
                         || command.equalsIgnoreCase("MOVE") || command.equalsIgnoreCase("HISTORY")
                         || command.equalsIgnoreCase("HELP")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
+
 
                 return "FAIL: UNKNOWN_COMMAND '" + command + "'. Type HELP to see available commands.";
         }
