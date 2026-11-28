@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.regex.Pattern;
 
 /**
- * Shared amount validation for R04 MOVE and R05 PAY.
+ * Shared amount validation for R04 MOVE and  PAY.
  */
 public final class AmountValidator {
 
