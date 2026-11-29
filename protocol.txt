@@ -64,18 +64,42 @@ FAIL: Commands must be in uppercase.
 
 History is held in memory and resets when the server restarts. Transfers made
 before history recording was added cannot be reconstructed.
-PAY is not implemented yet. Its successful-transfer path must record a PAY_OUT
-entry for the sender and a PAY_IN entry for the recipient, sharing an ID and
-timestamp and naming the other customer. The recording helper in NewBank is
-ready for that integration; PAY history is not available until PAY is added.
+Each successful PAY records one PAY_OUT entry in the sender's <From> account
+and one PAY_IN entry in the recipient's <To> account, sharing the same unique
+transaction ID, UTC timestamp and positive two-decimal amount. The outgoing entry
+names the recipient; the incoming entry names the sender. Other accounts do not
+receive entries. Failed payments and rollback steps create no completed entries.
+Viewing history does not change balances or create additional entries.
 
 PAY <Recipient> <Amount> <From> <To>
-Agreed command syntax; PAY is not implemented on this branch yet.
 <Recipient> identifies the receiving person/company, <From> is the sender's
 account name, and <To> is that recipient's account name. Resolve each account
 within its owner's accounts; do not choose a default source or destination.
+Recipient and account names are case-sensitive. Account names use the NEWACCOUNT
+name rules. <Amount> uses the shared amount validation: positive ASCII decimal,
+at most two fractional digits, and at most 1000000.00 per payment.
 e.g. PAY John 25.00 Main Checking
-When implemented, returns SUCCESS or FAIL with a reason.
+Returns: You have paid John 25.00
+Amounts always use a decimal point and two fractional digits, regardless of locale.
+This keeps the existing PAY confirmation wording. Errors return FAIL with a reason:
+FAIL: Incorrect syntax. Expected: PAY <Recipient> <Amount> <From> <To>
+FAIL: Amount must contain digits with at most two decimal places.
+FAIL: Amount must be greater than 0 and at most 1000000.00.
+FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.
+FAIL: Invalid to account name. Name must be 1-30 ASCII letters, numbers, or underscores.
+FAIL: John does not have a registered bank account.
+FAIL: No Account Exists
+FAIL: The account you are trying to pay in to does not exist
+FAIL: You cannot pay into the same account.
+FAIL: You cannot pay more than is in your account.
+FAIL: Payment failed. Please try again.
+FAIL: Payment failed and account balances could not be restored. Please seek guidance from bank staff.
+Both balance updates are checked before recording success. If an update throws
+or has an unexpected result, both balances are restored before returning a failure
+where possible; if restoration fails, the failure asks for bank staff assistance.
+An account cannot pay itself. PAY between different accounts of the same customer
+is allowed. No separate destination-balance cap is introduced here; the existing
+PAY limit applies to each individual payment, not the recipient's total balance.
 A successful payment must appear in HISTORY <From> for the sender and
 HISTORY <To> for the recipient. Other accounts must not receive its entries.
 
