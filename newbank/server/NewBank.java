@@ -170,43 +170,15 @@ public class NewBank {
 
             case "PAY":
                 if (tokens.length != 5) {
-                    return "FAIL: Incorrect syntax. Expected: PAY <recipient> <amount> <from> <to>";
+                    return "FAIL: Incorrect syntax. Expected: PAY <Recipient> <Amount> <From> <To>";
                 }
-
-                String recipient = tokens[1];
-                BigDecimal transaction = AmountValidator.parseAmount(tokens[2]);
-
-                //Check payee/creditor exists
-                if (!customers.containsKey(recipient)){
-                    return String.format("%s does not have a registered bank account", recipient);
-                }
-
-                //Get account details
-                String accountRef = tokens[3];
-                String creditorAccountRef = tokens[4];
-                CustomerID creditorID = getLogInDetails(recipient);
-                Customer creditor = customers.get(creditorID.getKey());
-                Customer debtor = customers.get(customer.getKey());
-                Account debtorAccount = debtor.getAccount(accountRef);
-                Account creditorAccount = creditor.getAccount(creditorAccountRef);
-
-                // Check valid accounts for debtor and creditor
-                if (!debtor.hasAccount(accountRef)){
-                    return "FAIL: No Account Exists";
-                }
-                else if(!creditor.hasAccount(creditorAccountRef)){
-                    return "FAIL: The account you are trying to pay in to does not exist";
-                }
-
-                debtorAccount.withdraw(transaction);
-                creditorAccount.deposit(transaction);
-
-                return String.format("You have paid %s %.2f",recipient, transaction);
+                return payCustomer(customer, tokens[1], tokens[2], tokens[3], tokens[4]);
 
             default:
                 if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")
                         || command.equalsIgnoreCase("MOVE") || command.equalsIgnoreCase("HISTORY")
-                        || command.equalsIgnoreCase("HELP") || command.equalsIgnoreCase("QUIT")) {
+                        || command.equalsIgnoreCase("HELP") || command.equalsIgnoreCase("QUIT")
+                        || command.equalsIgnoreCase("PAY")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
 
@@ -265,19 +237,105 @@ public class NewBank {
         return response.toString();
     }
 
-    // Record only after the entire transfer succeeds. PAY can use this helper
-    // with PAY_OUT/PAY_IN and the sender/recipient names once PAY is implemented.
-    // Resolve <From> within the sender and <To> within the recipient first.
+    // Called under processRequest's bank lock, so the transfer and its two history
+    // entries cannot interleave with another customer's command.
+    private String payCustomer(CustomerID customer, String recipient, String amount,
+                               String fromName, String toName) {
+        BigDecimal payAmount;
+        try {
+            payAmount = AmountValidator.parseAmount(amount);
+        } catch (IllegalArgumentException e) {
+            return "FAIL: " + e.getMessage();
+        }
+        if (!VALID_NAME_PATTERN.matcher(fromName).matches()) {
+            return "FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+        }
+        if (!VALID_NAME_PATTERN.matcher(toName).matches()) {
+            return "FAIL: Invalid to account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+        }
+        Customer payee = customers.get(recipient);
+        if (payee == null) {
+            return "FAIL: " + recipient + " does not have a registered bank account.";
+        }
+        Account from = customers.get(customer.getKey()).getAccount(fromName);
+        Account to = payee.getAccount(toName);
+        if (from == null) {
+            return "FAIL: No Account Exists";
+        }
+        if (to == null) {
+            return "FAIL: The account you are trying to pay in to does not exist";
+        }
+        if (from == to) {
+            return "FAIL: You cannot pay into the same account.";
+        }
+
+        // Validate both entries before touching balances. Failed payments never
+        // publish the prepared entries, including failures during rollback.
+        TransferEntries entries;
+        try {
+            entries = prepareTransfer(payAmount, Transaction.Type.PAY_OUT,
+                    Transaction.Type.PAY_IN, customer.getKey(), recipient);
+        } catch (IllegalArgumentException e) {
+            return "FAIL: " + e.getMessage();
+        }
+        BigDecimal originalFrom = from.getBalance();
+        BigDecimal originalTo = to.getBalance();
+        try {
+            if (!from.withdraw(payAmount)) {
+                return "FAIL: You cannot pay more than is in your account.";
+            }
+            to.deposit(payAmount);
+            if (from.getBalance().compareTo(originalFrom.subtract(payAmount)) != 0
+                    || to.getBalance().compareTo(originalTo.add(payAmount)) != 0) {
+                throw new IllegalStateException("Payment balances did not match the expected amounts.");
+            }
+        } catch (RuntimeException e) {
+            // Check both balances even if restoring the first account fails.
+            boolean fromRestored = restoreBalance(from, originalFrom);
+            boolean toRestored = restoreBalance(to, originalTo);
+            if (fromRestored && toRestored) {
+                return "FAIL: Payment failed. Please try again.";
+            }
+            return "FAIL: Payment failed and account balances could not be restored. Please seek guidance from bank staff.";
+        }
+        recordSuccessfulTransfer(from, to, entries);
+        return "You have paid " + recipient + " " + payAmount.toPlainString();
+    }
+
+    private boolean restoreBalance(Account account, BigDecimal original) {
+        try {
+            BigDecimal difference = original.subtract(account.getBalance());
+            if (difference.signum() > 0) {
+                account.deposit(difference);
+            } else if (difference.signum() < 0 && !account.withdraw(difference.negate())) {
+                return false;
+            }
+            return account.getBalance().compareTo(original) == 0;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private record TransferEntries(Transaction debit, Transaction credit) { }
+
+    private TransferEntries prepareTransfer(BigDecimal amount, Transaction.Type outgoing,
+                                            Transaction.Type incoming, String sender, String recipient) {
+        UUID id = UUID.randomUUID();
+        Instant timestamp = Instant.now();
+        return new TransferEntries(new Transaction(id, timestamp, outgoing, amount, recipient),
+                new Transaction(id, timestamp, incoming, amount, sender));
+    }
+
+    // MOVE and PAY publish exactly one pair only after both balance updates succeed.
     private void recordSuccessfulTransfer(Account from, Account to, BigDecimal amount,
                                           Transaction.Type outgoing, Transaction.Type incoming,
                                           String sender, String recipient) {
-        UUID id = UUID.randomUUID();
-        Instant timestamp = Instant.now();
-        // Construct both entries before publishing either of them.
-        Transaction debit = new Transaction(id, timestamp, outgoing, amount, recipient);
-        Transaction credit = new Transaction(id, timestamp, incoming, amount, sender);
-        from.addTransaction(debit);
-        to.addTransaction(credit);
+        recordSuccessfulTransfer(from, to, prepareTransfer(amount, outgoing, incoming, sender, recipient));
+    }
+
+    private void recordSuccessfulTransfer(Account from, Account to, TransferEntries entries) {
+        from.addTransaction(entries.debit());
+        to.addTransaction(entries.credit());
     }
 
     // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise
