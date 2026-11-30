@@ -24,8 +24,12 @@ MOVE <Amount> <From> <To>
 e.g. MOVE 100 Main Savings
 Returns SUCCESS: "amount" moved successfully from "FromAccount" to "ToAccount".
 e.g. SUCCESS: 100 moved successfully from Main to Savings.
-Or Fail with a reason, e.g.
+Or FAIL with a reason, e.g.
+FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <To>
+FAIL: Amount must contain digits with at most two decimal places.
 FAIL: Amount must be greater than 0 and at most 1000000.00.
+FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.
+FAIL: Invalid to account name. Name must be 1-30 ASCII letters, numbers, or underscores.
 FAIL: You cannot move more than is in your account.
 FAIL: Cannot find customers accounts.
 FAIL: You cannot move money into the same account. Please try again and select different accounts.
