@@ -27,11 +27,11 @@ public class MoveTest {
     public void testMoveParsing(){
         assertEquals("FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <To>",
                 bank.processRequest(testCustomerID, "MOVE"));
-        assertEquals("FAIL: Amount must be greater than 0 and at most 1000000.00.",
+        assertEquals("FAIL: Amount must contain digits with at most two decimal places.",
                 bank.processRequest(testCustomerID, "MOVE abc Main Savings"));
         assertEquals("FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.",
                 bank.processRequest(testCustomerID, "MOVE 200 ¬¬¬¬ Savings"));
-        assertEquals("FAIL: Invalid too account name. Name must be 1-30 ASCII letters, numbers, or underscores.",
+        assertEquals("FAIL: Invalid to account name. Name must be 1-30 ASCII letters, numbers, or underscores.",
                 bank.processRequest(testCustomerID, "MOVE 200 Main ¬¬¬¬"));
     }
     
@@ -94,5 +94,19 @@ public class MoveTest {
 
         String result = bank.processRequest(testCustomerID, "SHOWMYACCOUNTS");
         assertEquals("Main: 700.00\nSavings: 300.00\nAccountMax: 1000000.00\n", result);
+    }
+
+    @Test
+    public void testSameAccountIsCheckedBeforeBalance(){
+        assertEquals("FAIL: You cannot move money into the same account. Please try again and select different accounts.",
+                bank.moveBetweenAccounts(testCustomer, "5000", "Main", "Main"));
+    }
+
+    @Test
+    public void testAmountMessagesMatchTheProblem(){
+        assertEquals("FAIL: Amount must contain digits with at most two decimal places.",
+                bank.processRequest(testCustomerID, "MOVE 1.234 Main Savings"));
+        assertEquals("FAIL: Amount must be greater than 0 and at most 1000000.00.",
+                bank.processRequest(testCustomerID, "MOVE 0 Main Savings"));
     }
 }

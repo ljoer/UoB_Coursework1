@@ -18,7 +18,6 @@ public class NewBank {
     // R06 & R07 Constraints
     private static final int MAX_COMMAND_BYTES = 1024;
     private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{1,30}$");
-    private static final Pattern VALID_AMOUNT_PATTERN = Pattern.compile("^\\d+(\\.\\d{1,2})?$");
 
     public static final String QUIT_RESPONSE = "SUCCESS: Goodbye.";
 
@@ -134,16 +133,14 @@ public class NewBank {
                     return "FAIL: Incorrect syntax. Expected: MOVE <Amount> <From> <To>";
                 }
                 String amount = tokens[1];
-                if (!VALID_AMOUNT_PATTERN.matcher(amount).matches()) {
-                    return "FAIL: Amount must be greater than 0 and at most 1000000.00.";
-                }
+
                 String moveFrom = tokens[2];
                 if (!VALID_NAME_PATTERN.matcher(moveFrom).matches()) {
                     return "FAIL: Invalid from account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
                 }
                 String moveToo = tokens[3];
                 if (!VALID_NAME_PATTERN.matcher(moveToo).matches()) {
-                    return "FAIL: Invalid too account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                    return "FAIL: Invalid to account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
                 }
                 return moveBetweenAccounts(customers.get(customer.getKey()), amount, moveFrom, moveToo);
 
@@ -350,11 +347,11 @@ public class NewBank {
         if(!verifyMoveAccounts(customer, moveFrom, moveTo)){
             return "FAIL: Cannot find customers accounts.";
         }
-        if(!verifyMoveAmount(customer, moveFrom, amount)){
-            return "FAIL: You cannot move more than is in your account.";
-        }
         if(!verifyMoveDifferentAccounts(customer, moveFrom, moveTo)){
             return "FAIL: You cannot move money into the same account. Please try again and select different accounts.";
+        }
+        if(!verifyMoveAmount(customer, moveFrom, amount)){
+            return "FAIL: You cannot move more than is in your account.";
         }
         if(!verifyMoveAccountMax(customer, moveTo, amount)){
             return "FAIL: Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
