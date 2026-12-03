@@ -124,3 +124,12 @@ e.g. XYZ
 Returns FAIL: UNKNOWN_COMMAND 'XYZ'. Type HELP to see available commands.
 e.g. help
 Returns FAIL: Commands must be in uppercase.
+
+Input limits
+Every line sent to the server, including the username and password, can be at most
+1024 bytes in UTF-8, not counting the line ending (\n or \r\n). A \r on its own does
+not end a line. The server checks the limit while reading, so it never stores an oversized line.
+An oversized command returns FAIL, and the customer can enter another command:
+FAIL: Command exceeds maximum allowed length of 1024 bytes.
+An oversized username or password returns FAIL: Invalid username or password
+and counts as a failed login attempt.
