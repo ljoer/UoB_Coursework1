@@ -41,7 +41,7 @@ java -jar lib/junit-platform-console-standalone-1.14.4.jar execute --class-path 
 java -jar lib/junit-platform-console-standalone-1.14.4.jar execute --class-path "out;lib/password4j-1.8.4.jar;lib/slf4j-api-2.0.12.jar" --scan-class-path --fail-if-no-tests
 ```
 
-### 2. Terminal 1 â€” Start the Server
+### 2. Terminal 1 - Start the Server
 
 **Windows:**
 ```bat
@@ -53,7 +53,7 @@ java -cp "out;lib\*" newbank.server.NewBankServer
 java -cp "out:lib/*" newbank.server.NewBankServer
 ```
 
-### 3. Terminal 2 â€” Start the Client
+### 3. Terminal 2 - Start the Client
 
 **Windows:**
 ```bat
@@ -69,7 +69,7 @@ java -cp "out:lib/*" newbank.client.ExampleClient
 
 - **Usernames (case-sensitive):** `Bhagy`, `Christina`, or `John`
 - **Password (case-sensitive):** `Password` (up to 3 login attempts are allowed before the server closes the connection)
-- Once logged in, try `HELP`, `SHOWMYACCOUNTS`, `NEWACCOUNT Savings`, `MOVE 100.00 Main Savings`, `PAY John 50.00`, `HISTORY Main`, and `QUIT`.
+- Once logged in, try `HELP`, `SHOWMYACCOUNTS`, `NEWACCOUNT Savings`, `MOVE 100.00 Main Savings`, `PAY John 50.00 Main Checking`, `HISTORY Main`, and `QUIT`.
 - Stop the server with `Ctrl+C`. Data is stored in memory and resets when the server restarts.
 
 ## Project Structure
