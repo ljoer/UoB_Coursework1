@@ -16,10 +16,12 @@ public class NewBank {
     private Map<String, String> passwordHashes;
 
     // R06 & R07 Constraints
-    private static final int MAX_COMMAND_BYTES = 1024;
+    public static final int MAX_COMMAND_BYTES = 1024;
     private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{1,30}$");
 
     public static final String QUIT_RESPONSE = "SUCCESS: Goodbye.";
+    public static final String COMMAND_TOO_LONG_RESPONSE =
+            "FAIL: Command exceeds maximum allowed length of " + MAX_COMMAND_BYTES + " bytes.";
 
     private NewBank() {
         customers = new HashMap<>();
@@ -88,7 +90,7 @@ public class NewBank {
             return "FAIL: Empty command received.";
         }
         if (request.getBytes(StandardCharsets.UTF_8).length > MAX_COMMAND_BYTES) {
-            return "FAIL: Command exceeds maximum allowed length of 1024 bytes.";
+            return COMMAND_TOO_LONG_RESPONSE;
         }
 
         String trimmed = request.trim();
