@@ -75,6 +75,55 @@ names the recipient; the incoming entry names the sender. Other accounts do not
 receive entries. Failed payments and rollback steps create no completed entries.
 Viewing history does not change balances or create additional entries.
 
+STATEMENT <Account> <FromDate> <ToDate>
+Shows a read-only statement for one of the logged-in customer's accounts.
+<Account> is a case-sensitive account name using the NEWACCOUNT name rules.
+The account lookup is limited to the logged-in customer, just like HISTORY.
+An absent account and an account belonging only to another customer both return
+FAIL: Account not found.
+
+Dates must be valid calendar dates written exactly as YYYY-MM-DD using ASCII
+digits, with years 0001-9999. Both dates are included, using UTC: the range starts
+at 00:00:00 on FromDate and ends just before 00:00:00 on the day after ToDate.
+FromDate must not be later than ToDate. A single-day range and future dates are
+allowed. Transactions are displayed by timestamp, oldest first; entries with
+identical timestamps retain their recorded order.
+
+e.g. STATEMENT Main 2026-12-01 2026-12-03
+For an account with matching transactions, returns:
+Statement for account Main from 2026-12-01 to 2026-12-03 (UTC):
+ID | Time (UTC) | Type | Amount | Other party
+550e8400-e29b-41d4-a716-446655440000 | 2026-12-02T10:00:00Z | MOVE_OUT | 10.00 | Savings
+Total incoming: 0.00
+Total outgoing: 10.00
+
+For an empty account history or a period without transactions, returns:
+Statement for account Main from 2026-12-01 to 2026-12-03 (UTC):
+No transactions in this period.
+Total incoming: 0.00
+Total outgoing: 0.00
+
+MOVE_IN and PAY_IN contribute to total incoming; MOVE_OUT and PAY_OUT contribute
+to total outgoing. Totals include only entries within the selected period, use
+exact decimal arithmetic and show two decimal places. They may exceed the limit
+for a single transfer. Failed transfers and opening balances are not included.
+These are totals of recorded transfers, not opening/closing balances or the
+account's current balance. Reading a statement changes no balances or history.
+The existing in-memory history is used; restarting the server clears it.
+Like populated HISTORY, every successful STATEMENT response ends in a newline;
+the handler adds a second newline, giving a blank line at the end on the wire.
+There are no blank lines inside the response. Errors are single-line responses.
+
+Or FAIL with a reason, e.g.
+FAIL: Incorrect syntax. Expected: STATEMENT <Account> <FromDate> <ToDate>
+FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.
+FAIL: Account not found.
+FAIL: Dates must be valid calendar dates in YYYY-MM-DD format (years 0001-9999).
+FAIL: FromDate must not be after ToDate.
+FAIL: Commands must be in uppercase.
+The normal authenticated-session and 1024-byte command limits apply. An error
+does not end the session; the customer can enter another command.
+
 PAY <Recipient> <Amount> <From> <To>
 <Recipient> identifies the receiving person/company, <From> is the sender's
 account name, and <To> is that recipient's account name. Resolve each account
