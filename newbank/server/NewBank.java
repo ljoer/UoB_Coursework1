@@ -153,6 +153,15 @@ public class NewBank {
                 }
                 return showHistory(customer, tokens[1]);
 
+            case "STATEMENT":
+                if (tokens.length != 4) {
+                    return "FAIL: Incorrect syntax. Expected: STATEMENT <Account> <FromDate> <ToDate>";
+                }
+                if (!VALID_NAME_PATTERN.matcher(tokens[1]).matches()) {
+                    return "FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.";
+                }
+                return showStatement(customer, tokens[1], tokens[2], tokens[3]);
+
             case "QUIT":
                 if (tokens.length != 1) {
                     return "FAIL: QUIT does not accept arguments.";
@@ -175,7 +184,7 @@ public class NewBank {
                 if (command.equalsIgnoreCase("SHOWMYACCOUNTS") || command.equalsIgnoreCase("NEWACCOUNT")
                         || command.equalsIgnoreCase("MOVE") || command.equalsIgnoreCase("HISTORY")
                         || command.equalsIgnoreCase("HELP") || command.equalsIgnoreCase("QUIT")
-                        || command.equalsIgnoreCase("PAY")) {
+                        || command.equalsIgnoreCase("PAY") || command.equalsIgnoreCase("STATEMENT")) {
                     return "FAIL: Commands must be in uppercase.";
                 }
 
@@ -196,6 +205,7 @@ public class NewBank {
                 "MOVE <Amount> <From> <To> - Move money between two of your accounts. Amount: more than 0, up to 1000000.00, max 2 decimal places.",
                 "PAY <Recipient> <Amount> <From> <To> - Pay another NewBank customer from your <From> account into their <To> account.",
                 "HISTORY <Account> - Show recent transactions on one of your accounts.",
+                "STATEMENT <Account> <FromDate> <ToDate> - Show transactions and incoming/outgoing totals. Dates: YYYY-MM-DD, both included, UTC.",
                 "HELP - Show this list.",
                 "QUIT - End your session.",
                 "Commands must be in uppercase.");
@@ -232,6 +242,18 @@ public class NewBank {
             response.append(transaction).append('\n');
         }
         return response.toString();
+    }
+
+    private String showStatement(CustomerID customer, String accountName, String fromDate, String toDate) {
+        Account account = customers.get(customer.getKey()).getAccount(accountName);
+        if (account == null) {
+            return "FAIL: Account not found.";
+        }
+        try {
+            return AccountStatement.format(account.getAccountName(), account.getHistory(), fromDate, toDate);
+        } catch (IllegalArgumentException e) {
+            return "FAIL: " + e.getMessage();
+        }
     }
 
     // Called under processRequest's bank lock, so the transfer and its two history
