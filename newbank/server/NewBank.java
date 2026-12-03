@@ -16,10 +16,12 @@ public class NewBank {
     private Map<String, String> passwordHashes;
 
     // R06 & R07 Constraints
-    private static final int MAX_COMMAND_BYTES = 1024;
+    public static final int MAX_COMMAND_BYTES = 1024;
     private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{1,30}$");
 
     public static final String QUIT_RESPONSE = "SUCCESS: Goodbye.";
+    public static final String COMMAND_TOO_LONG_RESPONSE =
+            "FAIL: Command exceeds maximum allowed length of " + MAX_COMMAND_BYTES + " bytes.";
 
     private NewBank() {
         customers = new HashMap<>();
@@ -88,7 +90,7 @@ public class NewBank {
             return "FAIL: Empty command received.";
         }
         if (request.getBytes(StandardCharsets.UTF_8).length > MAX_COMMAND_BYTES) {
-            return "FAIL: Command exceeds maximum allowed length of 1024 bytes.";
+            return COMMAND_TOO_LONG_RESPONSE;
         }
 
         String trimmed = request.trim();
@@ -359,56 +361,81 @@ public class NewBank {
 
     // Method to move money between accounts. Validates that both accounts recieve the right amount of money otherwise
     // it tried to restore both accounts back to the original amount and raises an error.
-    public synchronized String moveBetweenAccounts(Customer customer, String amount, String moveFrom, String moveTo){
+    public synchronized String moveBetweenAccounts(
+            Customer customer, String amount, String moveFrom, String moveTo) {
+
         BigDecimal moveAmount;
-        try{
+        try {
             moveAmount = AmountValidator.parseAmount(amount);
         } catch (IllegalArgumentException e) {
             return "FAIL: " + e.getMessage();
         }
-        if(!verifyMoveAccounts(customer, moveFrom, moveTo)){
+
+        if (!verifyMoveAccounts(customer, moveFrom, moveTo)) {
             return "FAIL: Cannot find customers accounts.";
         }
-        if(!verifyMoveDifferentAccounts(customer, moveFrom, moveTo)){
+
+        if (!verifyMoveDifferentAccounts(customer, moveFrom, moveTo)) {
             return "FAIL: You cannot move money into the same account. Please try again and select different accounts.";
         }
-        if(!verifyMoveAmount(customer, moveFrom, amount)){
+
+        if (!verifyMoveAmount(customer, moveFrom, amount)) {
             return "FAIL: You cannot move more than is in your account.";
         }
-        if(!verifyMoveAccountMax(customer, moveTo, amount)){
+
+        if (!verifyMoveAccountMax(customer, moveTo, amount)) {
             return "FAIL: Your account can not have more than 1,000,000.00 within it. Please try again and select less money to move.";
         }
+
         Account fromAccount = customer.getAccount(moveFrom);
         Account toAccount = customer.getAccount(moveTo);
+
         BigDecimal originalFromBalance = fromAccount.getBalance();
         BigDecimal originalToBalance = toAccount.getBalance();
+
+        TransferEntries entries;
+        try {
+            entries = prepareTransfer(
+                    moveAmount,
+                    Transaction.Type.MOVE_OUT,
+                    Transaction.Type.MOVE_IN,
+                    moveFrom,
+                    moveTo);
+        } catch (IllegalArgumentException e) {
+            return "FAIL: " + e.getMessage();
+        }
+
         BigDecimal expectedFromBalance = originalFromBalance.subtract(moveAmount);
         BigDecimal expectedToBalance = originalToBalance.add(moveAmount);
-        boolean withdraw = fromAccount.withdraw(moveAmount);
-        if(!withdraw){
-            return "FAIL: Withdraw Failure";
-        }
-        toAccount.deposit(moveAmount);
-        BigDecimal currentFromBalance = fromAccount.getBalance();
-        BigDecimal currentToBalance = toAccount.getBalance();
-        if(currentFromBalance.compareTo(expectedFromBalance) == 0 && currentToBalance.compareTo(expectedToBalance) == 0){
-            recordSuccessfulTransfer(fromAccount, toAccount, moveAmount,
-                    Transaction.Type.MOVE_OUT, Transaction.Type.MOVE_IN, moveFrom, moveTo);
-            return "SUCCESS: " +  amount + " moved successfully from " + moveFrom + " to " + moveTo + ".";
-        }else{
-            boolean returnTooAcount = toAccount.withdraw(moveAmount);
-            if(!returnTooAcount){
-                return "FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
+
+        try {
+            if (!fromAccount.withdraw(moveAmount)) {
+                return "FAIL: You cannot move more than is in your account.";
             }
-            fromAccount.deposit(moveAmount);
-            BigDecimal restoredFromBalance = fromAccount.getBalance();
-            BigDecimal restoredToBalance = toAccount.getBalance();
-            if(restoredFromBalance.compareTo(originalFromBalance) == 0 && restoredToBalance.compareTo(originalToBalance) == 0){
+
+            toAccount.deposit(moveAmount);
+
+            if (fromAccount.getBalance().compareTo(expectedFromBalance) != 0
+                    || toAccount.getBalance().compareTo(expectedToBalance) != 0) {
+                throw new IllegalStateException("MOVE balances did not match the expected amounts.");
+            }
+        } catch (RuntimeException e) {
+            // Try to restore both accounts, even if restoring the first one fails.
+            boolean fromRestored = restoreBalance(fromAccount, originalFromBalance);
+            boolean toRestored = restoreBalance(toAccount, originalToBalance);
+
+            if (fromRestored && toRestored) {
                 return "FAIL: Transaction failed. Please try again.";
-            }else{
-                return "FAIL: Transaction failed and Accounts have incorrect amounts. Please seek guidance from bank staff.";
             }
+
+            return "FAIL: Transaction failed and account balances could not be restored. Please seek guidance from bank staff.";
         }
+
+        // Record history only after both balance updates have succeeded.
+        recordSuccessfulTransfer(fromAccount, toAccount, entries);
+
+        return "SUCCESS: " + amount + " moved successfully from "
+                + moveFrom + " to " + moveTo + ".";
     }
 
     // Making sure that both accounts belong to the customer. If they both belong to the customer then returns true

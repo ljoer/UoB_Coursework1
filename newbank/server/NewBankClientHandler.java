@@ -1,20 +1,18 @@
 package newbank.server;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
 public class NewBankClientHandler extends Thread {
 
     private NewBank bank;
-    private BufferedReader in;
+    private CommandReader in;
     private PrintWriter out;
 
     public NewBankClientHandler(Socket s) throws IOException {
         bank = NewBank.getBank();
-        in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+        in = new CommandReader(s.getInputStream(), NewBank.MAX_COMMAND_BYTES);
         out = new PrintWriter(s.getOutputStream(), true);
     }
 
@@ -30,15 +28,20 @@ public class NewBankClientHandler extends Thread {
                 if (userName == null) {
                     return;
                 }
+                boolean tooLong = in.lastLineTooLong();
 
                 out.println("Enter Password");
                 String password = in.readLine();
                 if (password == null) {
                     return;
                 }
+                tooLong = tooLong || in.lastLineTooLong();
 
                 out.println("Checking Details...");
-                customer = bank.checkLogInDetails(userName, password);
+                // An oversized username or password counts as a failed attempt without being checked
+                if (!tooLong) {
+                    customer = bank.checkLogInDetails(userName, password);
+                }
 
                 if (customer == null) {
                     failedAttempts++;
@@ -56,7 +59,9 @@ public class NewBankClientHandler extends Thread {
                     }
 
                     System.out.println("Request from " + customer.getKey());
-                    String response = bank.processRequest(customer, request);
+                    String response = in.lastLineTooLong()
+                            ? NewBank.COMMAND_TOO_LONG_RESPONSE
+                            : bank.processRequest(customer, request);
                     out.println(response);
 
                     // Leaving the loop lets the finally block close the connection
