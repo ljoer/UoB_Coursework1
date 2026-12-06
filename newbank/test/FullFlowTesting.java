@@ -3,6 +3,8 @@ package newbank.test;
 import newbank.server.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 
 public class FullFlowTesting {
@@ -30,7 +32,7 @@ public class FullFlowTesting {
         bank.addNewCustomer(fullFlowCustomerID2.getKey(), "Password2", fullFlowCustomer2);
 
     }
-    // Test Login
+    // Test the whole process
     @Test
     public void FullFlowSystemTest(){
         String invalidUsername1 = "misspeltUsername1";
@@ -41,6 +43,8 @@ public class FullFlowTesting {
         String upperCaseUsername2 = "FULLFLOWCUSTOMER2";
         String incorrectPassword1 = "password11";
         String incorrectPassword2 = "password22";
+
+    // Test Login
 
         // Misspelt Username
         assertNull(bank.checkLogInDetails(invalidUsername1, "Password1"));
@@ -60,7 +64,7 @@ public class FullFlowTesting {
         // Successful Login
         assertNotNull(bank.checkLogInDetails("fullFlowCustomer1", "Password1"));
 
-        // Test SHOWMYACCOUNTS
+    // Test SHOWMYACCOUNTS
 
         // Case-sensitive Command
         String caseSensitiveSHOWMYACCOUNTS1 = bank.processRequest(fullFlowCustomerID1, "showmyaccounts");
@@ -81,7 +85,7 @@ public class FullFlowTesting {
         String correctSHOWMYACCOUNTSC2 = bank.processRequest(fullFlowCustomerID2, "SHOWMYACCOUNTS");
         assertEquals(correctSHOWMYACCOUNTSC2,"TestAccount2: 1000.00\nTestAccountMax2: 1000000.00\n");
 
-        // Test and Confirm no HISTORY
+    // Test and Confirm no HISTORY
 
         // Case-sensitive Command
         String caseSensitiveHISTORYC1A1 = bank.processRequest(fullFlowCustomerID1, "history TestAccount1");
@@ -133,8 +137,8 @@ public class FullFlowTesting {
         String noHISTORYC2A2 = bank.processRequest(fullFlowCustomerID2, "HISTORY TestAccountMax2");
         assertEquals(noHISTORYC2A2,"No transactions for account TestAccountMax2.");
 
-        // Test the systems ability to create new accounts
-        // Test NEWACCOUNT Command
+    // Test the systems ability to create new accounts
+    // Test NEWACCOUNT Command
 
         // Case-sensitive Command
         String caseSensitiveNEWACCOUNTC1 = bank.processRequest(fullFlowCustomerID1, "newaccount TestAccountNew1");
@@ -177,9 +181,9 @@ public class FullFlowTesting {
         assertEquals(correctSHOWMYACCOUNTSTest2C2,"TestAccount2: 1000.00\nTestAccountMax2: 1000000.00\nTestAccountNew2: 0.00\n");
     
 
-        // Now we have a new account we can test the MOVE and PAY command
+    // Now we have a new account we can test the MOVE and PAY command
 
-        // Test MOVE Command
+    // Test MOVE Command
    
         // Case-sensitive Command
         String caseSensitiveMOVEC1 = bank.processRequest(fullFlowCustomerID1, "move 100.00 TestAccount1 TestAccountNew1");
@@ -287,7 +291,7 @@ public class FullFlowTesting {
     
     // Test PAY Command 
 
-    // Case-sensitive Command
+        // Case-sensitive Command
         String caseSensitivePAYC1 = bank.processRequest(fullFlowCustomerID1, "pay fullFlowCustomer2 100.00 TestAccount1 TestAccount2");
         assertEquals(caseSensitivePAYC1,"FAIL: Commands must be in uppercase.");
         String caseSensitivePAYC2 = bank.processRequest(fullFlowCustomerID2, "pay fullFlowCustomer1 100.00 TestAccount2 TestAccount1");
@@ -391,7 +395,90 @@ public class FullFlowTesting {
         String correctSHOWMYACCOUNTSTest4C2 = bank.processRequest(fullFlowCustomerID2, "SHOWMYACCOUNTS");
         assertEquals(correctSHOWMYACCOUNTSTest4C2,"TestAccount2: 800.00\nTestAccountMax2: 1000000.00\nTestAccountNew2: 200.00\n");
     
-    
-    
+    // Test History Command
+
+        int c1A1History = fullFlowCustomer1.getAccount("TestAccount1").getHistory().size();
+        assertEquals(10,c1A1History);
+        int c1A2History = fullFlowCustomer1.getAccount("TestAccountNew1").getHistory().size();
+        assertEquals(6,c1A2History);
+        int c2A1History = fullFlowCustomer2.getAccount("TestAccount2").getHistory().size();
+        assertEquals(10,c2A1History);
+        int c2A2History = fullFlowCustomer2.getAccount("TestAccountNew2").getHistory().size();
+        assertEquals(6,c2A2History);
+        
+
+    // Test Statement Command
+
+        String yesterday = LocalDate.now().minusDays(1).toString();
+        String today = LocalDate.now().toString();
+
+        // Case-sensitive Command
+        String caseSensitiveSTATEMENTC1 = bank.processRequest(fullFlowCustomerID1, "statement TestAccount1 " + yesterday + " " + today);
+        assertEquals(caseSensitiveSTATEMENTC1,"FAIL: Commands must be in uppercase.");
+        String caseSensitiveSTATEMENTC2 = bank.processRequest(fullFlowCustomerID2, "statement TestAccount1 " + yesterday + " " + today);
+        assertEquals(caseSensitiveSTATEMENTC2,"FAIL: Commands must be in uppercase.");
+
+        // Incorrect Format Command 
+        String formatSTATEMENTC1 = bank.processRequest(fullFlowCustomerID1, "STATEMENT TestAccount1 from " + yesterday + " to " + today);
+        assertEquals(formatSTATEMENTC1,"FAIL: Incorrect syntax. Expected: STATEMENT <Account> <FromDate> <ToDate>");
+        String formatSTATEMENTC2 = bank.processRequest(fullFlowCustomerID2, "STATEMENT TestAccount1 from " + yesterday + " to " + today);
+        assertEquals(formatSTATEMENTC2,"FAIL: Incorrect syntax. Expected: STATEMENT <Account> <FromDate> <ToDate>");
+
+        // Misspelt Account Name
+        String misspletAccountNameSTATEMENTC1A1 = bank.processRequest(fullFlowCustomerID1, "STATEMENT TestAccount11 " + yesterday + " " + today);
+        assertEquals(misspletAccountNameSTATEMENTC1A1,"FAIL: Account not found.");
+        String misspletAccountNameSTATEMENTC1A2 = bank.processRequest(fullFlowCustomerID1, "STATEMENT TestAccountNew11 " + yesterday + " " + today);
+        assertEquals(misspletAccountNameSTATEMENTC1A2,"FAIL: Account not found.");
+        String misspletAccountNameSTATEMENTC2A1 = bank.processRequest(fullFlowCustomerID2, "STATEMENT TestAccount22 " + yesterday + " " + today);
+        assertEquals(misspletAccountNameSTATEMENTC2A1,"FAIL: Account not found.");
+        String misspletAccountNameSTATEMENTC2A2 = bank.processRequest(fullFlowCustomerID2, "STATEMENT TestAccountNew22 " + yesterday + " " + today);
+        assertEquals(misspletAccountNameSTATEMENTC2A2,"FAIL: Account not found.");
+
+        // Invalid From Account Name
+        String invalidAccountNameSTATEMENTC1 = bank.processRequest(fullFlowCustomerID1, "STATEMENT ¬¬¬1 " + yesterday + " " + today);
+        assertEquals(invalidAccountNameSTATEMENTC1,"FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.");
+        String invalidAccountNameSTATEMENTC2 = bank.processRequest(fullFlowCustomerID2, "STATEMENT ¬¬¬2 " + yesterday + " " + today);
+        assertEquals(invalidAccountNameSTATEMENTC2,"FAIL: Invalid account name. Name must be 1-30 ASCII letters, numbers, or underscores.");
+
+        // From date and to date the wrong way arround
+        String mixedDatesSTATEMENTC1 = bank.processRequest(fullFlowCustomerID1, "STATEMENT TestAccount1 " + today + " " + yesterday);
+        assertEquals(mixedDatesSTATEMENTC1,"FAIL: FromDate must not be after ToDate.");
+        String mixedDatesSTATEMENTC2 = bank.processRequest(fullFlowCustomerID2, "STATEMENT TestAccount2 " + today + " " + yesterday);
+        assertEquals(mixedDatesSTATEMENTC2,"FAIL: FromDate must not be after ToDate.");
+
+        // To date is beyond the limit
+        String beyondToSTATEMENTC1 = bank.processRequest(fullFlowCustomerID1, "STATEMENT TestAccount1 " + yesterday + " 10000/01/01");
+        assertEquals(beyondToSTATEMENTC1,"FAIL: Dates must be valid calendar dates in YYYY-MM-DD format (years 0001-9999).");
+        String beyondToSTATEMENTC2 = bank.processRequest(fullFlowCustomerID2, "STATEMENT TestAccount2 " + yesterday + " 10000/01/01");
+        assertEquals(beyondToSTATEMENTC2,"FAIL: Dates must be valid calendar dates in YYYY-MM-DD format (years 0001-9999).");
+
+        // From date is beyond the limit
+        String beyondFromSTATEMENTC1 = bank.processRequest(fullFlowCustomerID1, "STATEMENT TestAccount1 " + "0000/01/01 " + today);
+        assertEquals(beyondFromSTATEMENTC1,"FAIL: Dates must be valid calendar dates in YYYY-MM-DD format (years 0001-9999).");
+        String beyondFromSTATEMENTC2 = bank.processRequest(fullFlowCustomerID2, "STATEMENT TestAccount2 " + "0000/01/01 " + today);
+        assertEquals(beyondFromSTATEMENTC2,"FAIL: Dates must be valid calendar dates in YYYY-MM-DD format (years 0001-9999).");
+        
+         // From date is beyond the limit
+        String dateFormatSTATEMENTC1 = bank.processRequest(fullFlowCustomerID1, "STATEMENT TestAccount1 " + "01/01/2026 " + "02/01/2026");
+        assertEquals(dateFormatSTATEMENTC1,"FAIL: Dates must be valid calendar dates in YYYY-MM-DD format (years 0001-9999).");
+        String dateFormatSTATEMENTC2 = bank.processRequest(fullFlowCustomerID2, "STATEMENT TestAccount2 " + "01/01/2026 " + "02/01/2026");
+        assertEquals(dateFormatSTATEMENTC2,"FAIL: Dates must be valid calendar dates in YYYY-MM-DD format (years 0001-9999).");
+
+
+    // Test STATEMENT Command
+
+        String successSTATEMENTC1A1 = bank.processRequest(fullFlowCustomerID1,"STATEMENT TestAccount1 " + yesterday + " " + today);
+        assertEquals(14, successSTATEMENTC1A1.lines().count());
+        String successSTATEMENTC1A2 = bank.processRequest(fullFlowCustomerID1,"STATEMENT TestAccountNew1 " + yesterday + " " + today);
+        assertEquals(10, successSTATEMENTC1A2.lines().count());
+        String successSTATEMENTC2A1 = bank.processRequest(fullFlowCustomerID2,"STATEMENT TestAccount2 " + yesterday + " " + today);
+        assertEquals(14, successSTATEMENTC2A1.lines().count());
+        String successSTATEMENTC2A2 = bank.processRequest(fullFlowCustomerID2,"STATEMENT TestAccountNew2 " + yesterday + " " + today);
+        assertEquals(10, successSTATEMENTC2A2.lines().count());
+
+    // Test QUIT Command
+
+        String quitStatement = bank.processRequest(fullFlowCustomerID1,"QUIT");
+        assertEquals("SUCCESS: Goodbye.", quitStatement);
     }
 }
