@@ -364,10 +364,10 @@ public class FullFlowTesting {
         assertEquals(sameAccountPAYC2,"FAIL: You cannot pay into the same account.");
     
         // After Move there will be more than 1000000.00 in the account
-        //String MaxPAYC1 = bank.processRequest(fullFlowCustomerID1, "PAY fullFlowCustomer2 1.00 TestAccount1 TestAccountMax2");
-        //assertEquals(MaxPAYC1,"FAIL: You cannot move more than is in your account.");
-        //String MaxPAYC2 = bank.processRequest(fullFlowCustomerID2, "PAY fullFlowCustomer1 1.00 TestAccount2 TestAccountMax1");
-        //assertEquals(MaxPAYC2,"FAIL: You cannot move more than is in your account.");
+        String MaxPAYC1 = bank.processRequest(fullFlowCustomerID1, "PAY fullFlowCustomer2 1.00 TestAccount1 TestAccountMax2");
+        assertEquals(MaxPAYC1,"FAIL: You cannot move more than is in your account.");
+        String MaxPAYC2 = bank.processRequest(fullFlowCustomerID2, "PAY fullFlowCustomer1 1.00 TestAccount2 TestAccountMax1");
+        assertEquals(MaxPAYC2,"FAIL: You cannot move more than is in your account.");
 
         // Successfull Move with and without decimal from TestAccount1/TestAccount2 to TestAccountNew1/TestAccountNew2
         String SuccessDecimalPAYC1 = bank.processRequest(fullFlowCustomerID1, "PAY fullFlowCustomer2 100.00 TestAccount1 TestAccount2");
