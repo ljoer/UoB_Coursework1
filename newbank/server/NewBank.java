@@ -290,6 +290,16 @@ public class NewBank {
             return "FAIL: You cannot pay into the same account.";
         }
 
+        // Adding a rejection. If the account has over 1000000.00 in it once it has been paid then reject
+
+        BigDecimal AmountToBePaid = AmountValidator.parseAmount(amount);
+        BigDecimal toBalance = to.getBalance();
+        BigDecimal totalAmount = AmountToBePaid.add(toBalance);
+        BigDecimal maximum = new BigDecimal("1000000.00");
+        if (totalAmount.compareTo(maximum) > 0) {
+            return "FAIL: Cannot PAY into this account. Choose another.";
+        }
+
         // Validate both entries before touching balances. Failed payments never
         // publish the prepared entries, including failures during rollback.
         TransferEntries entries;

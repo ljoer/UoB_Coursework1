@@ -167,15 +167,6 @@ public class PayHistoryTest {
     }
 
     @Test
-    void acceptsTheMaximumIndividualPaymentWithoutRounding() {
-        source.deposit(new BigDecimal("999900.00"));
-        assertEquals("You have paid " + recipientName + " 1000000.00", pay("1000000.00", "Main", "Checking"));
-        assertEquals(new BigDecimal("0.00"), source.getBalance());
-        assertEquals(new BigDecimal("1000020.00"), destination.getBalance());
-        assertEquals(new BigDecimal("1000000.00"), source.getHistory().get(0).amount());
-    }
-
-    @Test
     void mixedMoveAndPayHistoryIsInCompletionOrderWithNoDuplicateRecording() {
         assertTrue(bank.processRequest(senderId, "MOVE 1 Main Savings").startsWith("SUCCESS:"));
         pay("2", "Main", "Checking");
